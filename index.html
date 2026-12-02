@@ -267,6 +267,51 @@ details>summary{list-style:revert}
 <nav id="nav"></nav><span id="sync" class="mu"></span><span id="who" class="mu"></span><button class="btn sec" onclick="exportXls()">⬇ Ekspor Excel</button></header>
 <main id="app"></main><div id="toast"></div><div id="mod"></div>
 <script>
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxNGHqDFRDwCe8cjUQ5_1XXwBCWoSlIAK_ghQLZ4C6hOGf7AAG6q9-ceQr500urSww/exec';
+
+if (!window.google || !window.google.script || !window.google.script.run) {
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  (function () {
+    function createRunner(onOk, onErr) {
+      return new Proxy({}, {
+        get: function (_, prop) {
+          if (prop === 'withSuccessHandler') {
+            return function (fn) { return createRunner(fn, onErr); };
+          }
+          if (prop === 'withFailureHandler') {
+            return function (fn) { return createRunner(onOk, fn); };
+          }
+          return function () {
+            var args = Array.prototype.slice.call(arguments);
+            fetch(GAS_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ fn: String(prop), args: args })
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                if (!res || !res.ok) {
+                  var err = new Error((res && res.err) || 'Server error');
+                  if (typeof onErr === 'function') onErr(err);
+                  else console.error(err);
+                  return;
+                }
+                if (typeof onOk === 'function') onOk(res.data);
+              })
+              .catch(function (err) {
+                if (typeof onErr === 'function') onErr(err);
+                else console.error(err);
+              });
+          };
+        }
+      });
+    }
+    window.google.script.run = createRunner(null, null);
+  })();
+}
+</script>
+<script>
 (function () {
   var GS = !!(window.google && google.script && google.script.run);
   var portal = false, TK = null, tkP = null, subs = {}, rev = -1, timer = null;
@@ -445,8 +490,6 @@ details>summary{list-style:revert}
 </script>
 <script>
   <script>
-const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxNGHqDFRDwCe8cjUQ5_1XXwBCWoSlIAK_ghQLZ4C6hOGf7AAG6q9-ceQr500urSww/exec';
-
 if (!window.google || !window.google.script || !window.google.script.run) {
   window.google = window.google || {};
   window.google.script = window.google.script || {};
