@@ -1211,17 +1211,15 @@ function openC(id){const c=S.cands.find(x=>x.id===id);if(!c)return;const b=c.bd|
  <h3>Catatan Wawancara</h3>${(c.notes||[]).map(n=>`<div class="card" style="margin-bottom:6px;padding:10px"><b>${'\u2605'.repeat(n.r)}${'\u2606'.repeat(5-n.r)}</b> <span class="mu">${e(n.by||'Anonim')} \u00b7 ${new Date(n.at).toLocaleString('id-ID')}</span><div>${e(n.t)}</div></div>`).join('')||'<p class="mu">Belum ada catatan.</p>'}
  <div class="tb"><select id="nr"><option value="5">\u2605\u2605\u2605\u2605\u2605</option><option value="4">\u2605\u2605\u2605\u2605</option><option value="3" selected>\u2605\u2605\u2605</option><option value="2">\u2605\u2605</option><option value="1">\u2605</option></select><input type="text" id="nt" placeholder="Tulis catatan wawancara\u2026" style="flex:1;min-width:160px"></div>
  <div class="tb"><button class="btn sec" onclick="schedForm('${c.id}')">\ud83d\udcc5 Jadwalkan Interview</button><button class="btn sec" onclick="schedLinkModal('${c.id}')">\ud83d\udd17 Link Pilih Jadwal</button>${c.stage==='interview'?`<button class="btn sec" onclick="closeM();ivxOpen('${c.id}')">🎙 Interview AI</button>`:''}</div>
-<div class="card" style="padding:10px;margin-top:12px;background:var(--col)">
+${c.stage==='hired'?`<div class="card" style="padding:10px;margin-top:12px;background:var(--col)">
   <div class="tb" style="margin:0">
-   <span style="font-size:12px;font-weight:700">PIC Recruiter:</span>
-   <select id="cpic" style="flex:1;min-width:140px"><option value="">\u2014 Belum ditetapkan \u2014</option>${(()=>{const us=(S.users||[]).filter(u=>u.active!==false).map(u=>u.name);if(c.owner&&!us.includes(c.owner))us.push(c.owner);return us.map(n=>`<option value="${e(n)}" ${n===c.owner?'selected':''}>${e(n)}</option>`).join('')})()}</select>
-   ${c.stage==='hired'?`<span style="font-size:12px;font-weight:700">Status New Hire:</span>
+   <span style="font-size:12px;font-weight:700">Status New Hire:</span>
    <select onchange="setCandMeta('${c.id}',{nhStatus:this.value,leftAt:this.value==='resign'?Date.now():null})">
     <option value="active" ${(c.nhStatus||'active')==='active'?'selected':''}>Aktif Bekerja</option>
     <option value="resign" ${c.nhStatus==='resign'?'selected':''}>Resign / Turnover (&lt;90 hr)</option>
-   </select>`:''}
+   </select>
   </div>
- </div>
+</div>`:''}
  <div class="tb" style="margin-top:14px"><select onchange="mv('${c.id}',this.value)">${ST.map(s=>`<option value="${s[0]}" ${s[0]===c.stage?'selected':''}>${s[1]}</option>`).join('')}</select>${(c.text||c.cvId)?`<button class="btn sec" onclick="rescreen('${c.id}')">Nilai Ulang AI</button>`:''}<button class="btn dg" onclick="delC('${c.id}')">Hapus</button><button class="btn sec" onclick="saveCandPIC('${c.id}');('${c.id}')">Simpan</button><button class="btn" onclick="closeM()">Tutup</button></div></div></div>`}
 function saveCandPIC(id,val){const c=S.cands.find(x=>x.id===id);if(!c)return;const raw=val!==undefined?val:($('#cpic')?.value??'');const v=String(raw).trim();if((c.owner||'')===v)return;c.owner=v;save();render();toast(v?'PIC diperbarui: '+v:'PIC dikosongkan')}
 function setCandMeta(id,patch){const c=S.cands.find(x=>x.id===id);if(!c)return;Object.assign(c,patch);save();render();toast('Data kandidat diperbarui')}
