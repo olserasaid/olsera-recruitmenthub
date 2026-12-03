@@ -2517,12 +2517,10 @@ function cvxProcStart(){
  const inp=document.getElementById('cvx-in');
  if(inp){
   inp.addEventListener('paste',ev=>{
-   ev.preventDefault();
    const clip=(ev.clipboardData&&ev.clipboardData.getData('text'))||'';
    p.pasteAttempts++;p.pasteChars+=clip.length;
    CVP.turn.pasteAttempts++;CVP.turn.pasteChars+=clip.length;
    cvxProcLog('paste_blocked',{chars:clip.length});
-   toast(cvxEn()?'Paste is disabled and recorded during the interview. Please type your own answer.':'Paste tidak diizinkan & percobaan paste dicatat. Silakan ketik jawaban Anda sendiri.',4500);
   });
   inp.addEventListener('keydown',ev=>{
    const now=Date.now(),t=CVP.turn;
@@ -2589,8 +2587,8 @@ function cvxRoomH(){const i=CVP.info||{},q=+i.q||1,pc=Math.round(Math.min(CVP.ma
  <div class="bar" style="margin-bottom:10px"><i id="cvx-pb" style="width:${pc}%"></i></div>
  <div class="ivx-log" id="cvx-log">${CVP.turns.map(ivxBubble).join('')}</div>
  <div class="ivx-ty" id="cvx-ty" style="display:none"><i></i><i></i><i></i><span id="cvx-tyt"></span></div>
- <textarea id="cvx-in" rows="3" placeholder="${cvxEn()?'Type your answer here (paste is disabled)\u2026':'Tulis jawaban Anda di sini (paste dinonaktifkan)\u2026'}" style="width:100%;margin-top:10px;resize:vertical" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')cvxSend()"></textarea>
- <div class="tb" style="margin-top:8px"><button class="btn" id="cvx-send" onclick="cvxSend()">${cvxEn()?'Send Answer':'Kirim Jawaban'}</button>${i.stt?'<button class="btn sec" id="cvx-mic" onclick="cvxMic()">\ud83c\udfa4 Suara</button>':''}<button class="btn sec" id="cvx-skip" onclick="cvxSkip()">${cvxEn()?'Skip':'Lewati'}</button>${i.tts?`<button class="btn sec" id="cvx-tts" onclick="cvxTts()">${CVP.tts?'\ud83d\udd0a Suara AI: Aktif':'\ud83d\udd07 Suara AI: Mati'}</button>`:''}<button class="btn dg" style="margin-left:auto" onclick="cvxEndAsk()">${cvxEn()?'Finish':'Akhiri'}</button></div><small class="mu">${cvxEn()?'Press Ctrl+Enter to send. Tab switching & paste attempts are monitored.':'Tekan Ctrl+Enter untuk mengirim. Perpindahan tab & percobaan paste dipantau otomatis.'}</small></div>`}
+ <textarea id="cvx-in" rows="3" placeholder="${cvxEn()?'Type your answer here...\u2026':'Tulis jawaban Anda di sini...\u2026'}" style="width:100%;margin-top:10px;resize:vertical" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')cvxSend()"></textarea>
+ <div class="tb" style="margin-top:8px"><button class="btn" id="cvx-send" onclick="cvxSend()">${cvxEn()?'Send Answer':'Kirim Jawaban'}</button>${i.stt?'<button class="btn sec" id="cvx-mic" onclick="cvxMic()">\ud83c\udfa4 Suara</button>':''}<button class="btn sec" id="cvx-skip" onclick="cvxSkip()">${cvxEn()?'Skip':'Lewati'}</button>${i.tts?`<button class="btn sec" id="cvx-tts" onclick="cvxTts()">${CVP.tts?'\ud83d\udd0a Suara AI: Aktif':'\ud83d\udd07 Suara AI: Mati'}</button>`:''}<button class="btn dg" style="margin-left:auto" onclick="cvxEndAsk()">${cvxEn()?'Finish':'Akhiri'}</button></div><small class="mu">${cvxEn()?'Press Ctrl+Enter to send. Session activity is automatically monitored to maintain the integrity of the interview.':'Tekan Ctrl+Enter untuk mengirim. Aktivitas sesi dipantau otomatis untuk menjaga integritas wawancara.'}</small></div>`}
 function cvxDoneH(){const i=CVP.info||{};return `<div class="card" style="max-width:520px;margin:0 auto;text-align:center"><div style="font-size:42px">\u2705</div><h2 style="margin:6px 0">Terima kasih${i.name?', '+e(i.name):''}</h2><p class="mu" style="margin:0 0 6px">Wawancara Anda sudah selesai dan jawaban telah tersimpan. Tim HR akan meninjau hasilnya dan menghubungi Anda untuk langkah berikutnya.</p><p class="mu" style="margin:0">Anda dapat menutup halaman ini.</p></div>`}
 function cvxPaint(){
  clearInterval(CVP.timer);CVP.timer=null;cvxProcStop();if(CVP.rec){try{CVP.rec.stop()}catch(x){}CVP.rec=null}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}
