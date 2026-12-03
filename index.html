@@ -1246,7 +1246,31 @@ function confirmBox({title,msg,detail='',okText='Ya, Lanjutkan',danger=false,onO
 const closeM=()=>{closeCfm();$('#mod').innerHTML=''};
 function mv(id,st){moveCard(id,st)}
 function delC(id){if(!can('del'))return toast('Anda tidak memiliki hak hapus');if(!ask('c'+id))return;S.cands=S.cands.filter(c=>c.id!==id);S.ivs=S.ivs.filter(v=>v.cid!==id);save();closeM();render()}
-function addNote(id){const t=$('#nt').value.trim();if(!t)return;const c=S.cands.find(x=>x.id===id);(c.notes=c.notes||[]).push({id:uid(),by:ME,at:Date.now(),r:+$('#nr').value,t});save();render();openC(id)}
+unction addNote(id){const t=$('#nt').value.trim();if(!t)return;const c=S.cands.find(x=>x.id===id);if(!c)return;(c.notes=c.notes||[]).push({id:uid(),by:ME,at:Date.now(),r:+$('#nr').value,t});save();render();openC(id)}
+function saveCandPIC(id,val){
+ if(val===undefined)return saveCandModal(id);
+ const c=S.cands.find(x=>x.id===id);if(!c)return;
+ c.pic=String(val||'').trim();
+ save();
+ toast('PIC Recruiter disimpan');
+}
+function saveCandModal(id){
+ const c=S.cands.find(x=>x.id===id);if(!c)return;
+ const mod=$('#mod');
+ const picEl=mod&&(mod.querySelector('#cpic')||mod.querySelector('#candPic')||mod.querySelector('#c-pic')||mod.querySelector('select[name="pic"]')||mod.querySelector('select[data-pic]'));
+ if(picEl)c.pic=String(picEl.value||'').trim();
+ const nmEl=mod&&mod.querySelector('#cname');if(nmEl&&nmEl.value.trim())c.name=nmEl.value.trim();
+ const emEl=mod&&mod.querySelector('#cemail');if(emEl)c.email=emEl.value.trim();
+ const phEl=mod&&mod.querySelector('#cphone');if(phEl)c.phone=phEl.value.trim();
+ const stEl=mod&&mod.querySelector('#cstage');
+ if(stEl&&stEl.value&&stEl.value!==c.stage){
+  c.stage=stEl.value;c.stAt=Date.now();
+  (c.hist=c.hist||[]).push({st:stEl.value,from:Date.now()});
+  if(stEl.value==='hired'&&!c.hiredAt)c.hiredAt=Date.now();
+ }
+ save();closeM();render();
+ toast('Perubahan data kandidat disimpan');
+}
 async function rescreen(id){const c=S.cands.find(x=>x.id===id),j=jobOf(c.jobId);if(!c||!j)return;closeM();toast('Menilai ulang\u2026',0);
  let txt=c.text||'';
  if(txt.replace(/\s+/g,'').length<100&&c.cvId){toast('Membaca teks CV dari Google Drive\u2026',0);const dTxt=await readCvFromDrive(c.cvId);if(dTxt)txt=dTxt.slice(0,8000)}
@@ -2263,7 +2287,7 @@ Object.assign(window,{ivView,ivxOpen,ivxClose,ivxOv,ivxStart,ivxSend,ivxSkip,ivx
 /* Ekspos fungsi global yang dipanggil dari inline HTML event handlers */
 Object.assign(window,{
   S,jobOf,setAV,
- exportXls,openC,closeM,closeCfm,runCfm,mv,delC,addNote,saveCandPIC,rescreen,onSel,moveBy,moveCard,kclick,pdown,
+ exportXls,openC,closeM,closeCfm,runCfm,mv,delC,addNote,saveCandPIC,saveCandModal,rescreen,onSel,moveBy,moveCard,kclick,pdown,
   addJD,jobAdd,saveJobAdd,copyJobLink,jobEdit,jobCriteria,togKrit,saveJob,delJob,setJS,cpy,linkModal,schedLinkModal,
  addCVs,togO,togR,moveToJob,recommend,addToPipe,onePager,recSortSet,
  schedForm,ivForm,ivRefilterJob,saveIv,delIv,slotForm,saveSlots,delSlot,
