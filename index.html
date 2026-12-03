@@ -729,10 +729,14 @@ function dashAnalytics(cs){
  });
  const longest=[...stDur].sort((a,b)=>b.avg-a.avg)[0]||{label:'-',avg:0,n:0};
  /* 5. Hire Per Recruiter */
+ const skipPic=new Set(['tim hr','interview ai','recruitment olsera']);
+ const okPic=v=>{const s=String(v||'').trim();return !!s&&!skipPic.has(s.toLowerCase())};
  const recMap={};
- (S.users||[]).forEach(u=>{if(u.active!==false)recMap[u.name]={name:u.name,hired:0,total:0}});
+ (S.users||[]).forEach(u=>{if(u.active!==false&&okPic(u.name))recMap[u.name.trim()]={name:u.name.trim(),hired:0,total:0}});
  cs.forEach(c=>{
-  const pic=(c.owner||(c.notes&&c.notes[0]?.by)||'Tim HR').trim();
+  const firstNoteBy=(c.notes||[]).map(n=>n&&n.by).find(okPic)||'';
+  const pic=String(c.owner||firstNoteBy||'').trim();
+  if(!okPic(pic))return;
   if(!recMap[pic])recMap[pic]={name:pic,hired:0,total:0};
   recMap[pic].total++;
   if(c.stage==='hired')recMap[pic].hired++;
