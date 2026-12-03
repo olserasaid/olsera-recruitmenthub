@@ -1815,7 +1815,7 @@ function rpValidityPage(c,job,H,pos,mg){
  const done=ivxSessions(c).filter(s=>s.st==='done'),s=done[done.length-1]||null;
  if(!s)return H('Validitas &amp; Reliabilitas Interview AI',pos+` \u00b7 <b>${e(cut2(c.name,30))}</b>`)+rc('Status Pengawasan Interview',`<div style="${RT};color:#5f7399">Kandidat belum menyelesaikan sesi Interview AI, sehingga data validitas, reliabilitas proctoring, dan deteksi AI-generated belum tersedia.</div>`,mg);
  const v=(s.res&&s.res.validity)||ivxCalcValidity(s,s.res||{});
- const evMap={tab_hidden:'Pindah Tab',window_blur:'Kehilangan Fokus Jendela',paste_blocked:'Percobaan Paste Dicegah',fullscreen_exit:'Keluar Mode Layar Penuh'};
+ const evMap={tab_hidden:'Pindah Tab',window_blur:'Kehilangan Fokus Jendela',paste_blocked:'Aktivitas Paste Terdeteksi',fullscreen_exit:'Keluar Mode Layar Penuh'};
  const met=[['Pindah Tab',v.tab+'x'],['Hilang Fokus',v.blur+'x'],['Percobaan Paste',v.paste+'x ('+v.pasteCh+' kar.)'],['Keluar Fullscreen',v.fs+'x'],['Jeda Ketik \u2265 8 dtk',v.pauses+'x (maks '+v.maxPauseSec+' dtk)'],['Kecepatan Ketik',v.avgWpm?v.avgWpm+' WPM':'-']];
  const logHtml=v.logs.length?`<table style="width:100%;border-collapse:collapse;font-size:11px"><tr style="text-align:left;color:#5f7399"><th style="padding:5px 4px">Waktu</th><th>Kejadian Sensor</th><th>Pertanyaan</th><th>Keterangan</th></tr>${v.logs.slice(-12).map(l=>`<tr style="border-top:1px solid #dbe7f1"><td style="padding:5px 4px">${l.at?new Date(l.at).toLocaleTimeString('id-ID'):'-'}</td><td><b>${e(evMap[l.type]||l.type)}</b></td><td>${l.q?'#'+l.q:'-'}</td><td>${l.chars?l.chars+' karakter':'-'}</td></tr>`).join('')}</table>`
   :`<div style="${RT};color:#5f7399">${(v.tab||v.blur||v.paste||v.fs)?`Ringkasan telemetri: ${v.tab}x pindah tab, ${v.blur}x kehilangan fokus, ${v.paste}x percobaan paste, ${v.fs}x keluar layar penuh.`:'Tidak tercatat aktivitas pindah tab, percobaan paste, maupun keluar dari layar penuh selama wawancara.'}</div>`;
@@ -2163,7 +2163,7 @@ function ivxCalcValidity(s,r){
 }
 function ivxValidityCard(s){
  const r=s&&s.res||{},v=r.validity||ivxCalcValidity(s,r);
- const evMap={tab_hidden:'Pindah Tab',window_blur:'Kehilangan Fokus Jendela',paste_blocked:'Percobaan Paste Dicegah',fullscreen_exit:'Keluar Mode Layar Penuh'};
+ const evMap={tab_hidden:'Pindah Tab',window_blur:'Kehilangan Fokus Jendela',paste_blocked:'Aktivitas Paste Terdeteksi',fullscreen_exit:'Keluar Mode Layar Penuh'};
  const logHtml=v.logs.length?v.logs.map(l=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--bd);font-size:12px"><span><b>${e(evMap[l.type]||l.type)}</b>${l.q?` <span class="mu">(Pertanyaan #${l.q})</span>`:''}${l.chars?` <span class="mu">(${l.chars} karakter)</span>`:''}</span><span class="mu">${l.at?new Date(l.at).toLocaleTimeString('id-ID'):'-'}</span></div>`).join('')
   :(v.tab||v.blur||v.paste||v.fs?`<p class="mu" style="margin:4px 0;font-size:12px">Tercatat ${v.tab}x pindah tab, ${v.blur}x kehilangan fokus, ${v.paste}x percobaan paste, ${v.fs}x keluar layar penuh.</p>`:'<p class="mu" style="margin:4px 0;font-size:12px">Tidak ditemukan pelanggaran pindah tab, paste, atau keluar layar penuh selama sesi.</p>');
  return `<div class="card" style="box-shadow:var(--clay-sm);margin-top:12px">
