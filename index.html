@@ -2448,6 +2448,7 @@ function cvxImport(r){
   const q0=r.ses||{};
   if(!exS.proc&&(q0.proc||q0.meta)){exS.proc=q0.proc||q0.meta;if(exS.res)exS.res.validity=ivxCalcValidity(exS,exS.res);ivxSave(c);return true}
   return false;
+ }
  const inv=cvxInvs(c).find(i=>i.id===r.tk),q=r.ses,
   s={id:'cv_'+r.tk,ivId:inv.ivId||'',at:q.at||Date.now(),st:'done',end:q.end||Date.now(),why:q.why||'',turns:(q.turns||[]).map(t=>({r:t.r==='ai'?'ai':'c',t:String(t.t||'').slice(0,t.r==='ai'?2000:7000),k:t.k||'',at:t.at||0,meta:t.meta||null})),proc:q.proc||q.meta||null,main:q.main||0,fu:q.fu||0,by:'Kandidat (link)',ai:r.aiOk!==false,remote:1,cfg:q.cfg||{q:CFG().ivQ,max:CFG().ivMax,lang:CFG().ivLang,persona:CFG().ivPersona}},
   j=jobOf(c.jobId)||{title:'-',text:''};
