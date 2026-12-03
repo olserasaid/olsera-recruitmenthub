@@ -480,13 +480,15 @@ if (!window.google || !window.google.script || !window.google.script.run) {
     portal = /^#(apply|jadwal)-[a-zA-Z0-9_-]+$/.test(h);
     /* UPGRADE: link AI Interview kandidat dianggap portal publik (tanpa login HR) */
     if (/^#interview-[a-zA-Z0-9_-]+$/.test(h)) portal = true;
-   var fallbackBase = (location.origin + location.pathname).replace(/\/+$/, '');
+    var ghBase = /github\.io$/i.test(location.hostname)
+      ? (location.origin + location.pathname.replace(/[^/]*$/, '')).replace(/\/?$/, '/')
+      : '';
     var go = function () { window.__START_APP(); };
-    if (!GS) { window.__BASE = fallbackBase; go(); return; }
+    if (!GS) { window.__BASE = ghBase; go(); return; }
     run('getBase').then(function (b) {
-      window.__BASE = (b && !/script\.google\.com/.test(b)) ? String(b).replace(/\/+$/, '') : fallbackBase;
+      window.__BASE = ghBase || ((b && !/script\.google\.com/.test(b)) ? String(b).trim() : '');
     }, function () {
-      window.__BASE = fallbackBase;
+      window.__BASE = ghBase;
     }).then(go);
   }
   if (GS && google.script.url && google.script.url.getLocation) google.script.url.getLocation(boot);
