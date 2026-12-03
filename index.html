@@ -1255,18 +1255,22 @@ function saveCandPIC(id,val){
  }else if(val&&typeof val==='object'&&'value' in val){
   val=val.value;
  }
- if(val===undefined)return saveCandModal(id);
+ if(val===undefined&&!$('#cpic'))return saveCandModal(id);
  const c=S.cands.find(x=>x.id===id);if(!c)return;
- c.pic=String(val||'').trim();
+ const raw=val!==undefined?val:($('#cpic')?.value??'');
+ const v=String(raw).trim();
+ if((c.owner||'')===v)return;
+ c.owner=v;
+ c.pic=v;
  save();
  if(typeof render==='function'&&!$('#mod')?.innerHTML)render();
- toast(c.pic?'PIC Recruiter diubah ke '+c.pic:'PIC Recruiter dikosongkan');
+ toast(v?'PIC Recruiter diubah ke '+v:'PIC Recruiter dikosongkan');
 }
 function saveCandModal(id){
  const c=S.cands.find(x=>x.id===id);if(!c)return;
  const mod=$('#mod');
  const picEl=mod&&(mod.querySelector('#cpic')||mod.querySelector('#candPic')||mod.querySelector('#c-pic')||mod.querySelector('select[name="pic"]')||mod.querySelector('select[data-pic]'));
- if(picEl)c.pic=String(picEl.value||'').trim();
+ if(picEl){const v=String(picEl.value||'').trim();c.owner=v;c.pic=v;}
  const nmEl=mod&&mod.querySelector('#cname');if(nmEl&&nmEl.value.trim())c.name=nmEl.value.trim();
  const emEl=mod&&mod.querySelector('#cemail');if(emEl)c.email=emEl.value.trim();
  const phEl=mod&&mod.querySelector('#cphone');if(phEl)c.phone=phEl.value.trim();
