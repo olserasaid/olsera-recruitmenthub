@@ -956,8 +956,8 @@ const colAt=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest?t
 function markStage(st){document.querySelectorAll('.kt').forEach(k=>k.classList.toggle('on',k.dataset.st===st))}
 function syncKt(kn){let b=null,m=1e9;kn.querySelectorAll('.kc').forEach(c=>{const d=Math.abs(c.offsetLeft-8-kn.scrollLeft);if(d<m){m=d;b=c}});if(b)markStage(b.dataset.st)}
 function goStage(st,fid){const kn=document.querySelector('.kan'),col=kn&&kn.querySelector(`.kc[data-st="${st}"]`);if(!col)return;kn.scrollTo({left:Math.max(0,col.offsetLeft-8),behavior:'smooth'});markStage(st);if(fid){const el=kn.querySelector(`[data-id="${fid}"]`);if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)}}}
-function kclick(id){if(Date.now()-lastDrag>350)openC(id)}
-function pdown(ev,id){if(ev.button>0||DG)return;DG={id,el:ev.currentTarget,sx:ev.clientX,sy:ev.clientY,on:false,touch:ev.pointerType==='touch',t:null};if(DG.touch)DG.t=setTimeout(()=>{if(DG&&!DG.on)dstart()},250)}
+function kclick(id){const t=window.event&&window.event.target;if(t&&t.closest('select,option,button,input,textarea,a'))return;if(Date.now()-lastDrag>350)openC(id)}
+function pdown(ev,id){if(ev.button>0||DG||ev.target.closest('select,option,button,input,textarea,a'))return;DG={id,el:ev.currentTarget,sx:ev.clientX,sy:ev.clientY,on:false,touch:ev.pointerType==='touch',t:null};if(DG.touch)DG.t=setTimeout(()=>{if(DG&&!DG.on)dstart()},250)}
 function dstart(){const r=DG.el.getBoundingClientRect(),g=DG.el.cloneNode(true);g.className='kcard ghost';g.removeAttribute('onpointerdown');g.removeAttribute('onclick');g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;z-index:50;pointer-events:none;opacity:.93;transform:rotate(2deg);box-shadow:0 12px 30px #0005`;document.body.appendChild(g);Object.assign(DG,{on:true,g,ox:DG.sx-r.left,oy:DG.sy-r.top});DG.el.style.opacity=.35;if(navigator.vibrate)navigator.vibrate(15)}
 function dend(col){if(!DG)return;clearTimeout(DG.t);const g=DG;DG=null;if(!g.on)return;lastDrag=Date.now();g.gr=g.g.getBoundingClientRect();g.g.remove();document.querySelectorAll('.over').forEach(k=>k.classList.remove('over'));
  if(col&&col.dataset.st){moveCard(g.id,col.dataset.st,g.gr);return}render()}
@@ -1248,11 +1248,19 @@ function mv(id,st){moveCard(id,st)}
 function delC(id){if(!can('del'))return toast('Anda tidak memiliki hak hapus');if(!ask('c'+id))return;S.cands=S.cands.filter(c=>c.id!==id);S.ivs=S.ivs.filter(v=>v.cid!==id);save();closeM();render()}
 function addNote(id){const t=$('#nt').value.trim();if(!t)return;const c=S.cands.find(x=>x.id===id);if(!c)return;(c.notes=c.notes||[]).push({id:uid(),by:ME,at:Date.now(),r:+$('#nr').value,t});save();render();openC(id)}
 function saveCandPIC(id,val){
+ if(id&&typeof id==='object'&&id.tagName){
+  const el=id;
+  id=el.dataset.cid||el.dataset.id||el.getAttribute('data-cid');
+  val=el.value;
+ }else if(val&&typeof val==='object'&&'value' in val){
+  val=val.value;
+ }
  if(val===undefined)return saveCandModal(id);
  const c=S.cands.find(x=>x.id===id);if(!c)return;
  c.pic=String(val||'').trim();
  save();
- toast('PIC Recruiter disimpan');
+ if(typeof render==='function'&&!$('#mod')?.innerHTML)render();
+ toast(c.pic?'PIC Recruiter diubah ke '+c.pic:'PIC Recruiter dikosongkan');
 }
 function saveCandModal(id){
  const c=S.cands.find(x=>x.id===id);if(!c)return;
