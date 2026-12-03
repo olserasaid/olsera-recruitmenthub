@@ -2444,7 +2444,11 @@ function cvxRefresh(force){
  }).catch(x=>{if(/apply|is not a function|undefined/i.test(String(x&&x.message)))CVX.noBE=true}).finally(()=>{CVX.busy=false})}
 function cvxImport(r){
  const c=S.cands.find(x=>cvxInvs(x).some(i=>i.id===r.tk));if(!c)return false;
- if(ivxSessions(c).some(s=>s.id==='cv_'+r.tk))return false;
+ const exS=ivxSessions(c).find(s=>s.id==='cv_'+r.tk);
+ if(exS){
+  const q0=r.ses||{};
+  if(!exS.proc&&(q0.proc||q0.meta)){exS.proc=q0.proc||q0.meta;if(exS.res)exS.res.validity=ivxCalcValidity(exS,exS.res);ivxSave(c);return true}
+  return false;
  const inv=cvxInvs(c).find(i=>i.id===r.tk),q=r.ses,
   s={id:'cv_'+r.tk,ivId:inv.ivId||'',at:q.at||Date.now(),st:'done',end:q.end||Date.now(),why:q.why||'',turns:(q.turns||[]).map(t=>({r:t.r==='ai'?'ai':'c',t:String(t.t||'').slice(0,t.r==='ai'?2000:7000),k:t.k||'',at:t.at||0,meta:t.meta||null})),proc:q.proc||q.meta||null,main:q.main||0,fu:q.fu||0,by:'Kandidat (link)',ai:r.aiOk!==false,remote:1,cfg:q.cfg||{q:CFG().ivQ,max:CFG().ivMax,lang:CFG().ivLang,persona:CFG().ivPersona}},
   j=jobOf(c.jobId)||{title:'-',text:''};
@@ -2538,13 +2542,7 @@ function cvxProcStart(){
   inp.addEventListener('input',()=>{
    const now=Date.now(),t=CVP.turn;
    if(!t.firstAt)t.firstAt=now;
-   if(t.lastAt){
-    const gap=now-t.lastAt;
-    if(gap>t.maxPauseMs)t.maxPauseMs=gap;
-    if(gap>p.maxPauseMs)p.maxPauseMs=gap;
-    if(gap>=(Math.max(5,+CFG().ivPauseSec||15)*1000)){t.pauses++;p.longPauses++}
-   }
-   t.lastAt=now;
+   if(!t.lastAt)t.lastAt=now;
    if(!t.keys)t.keys=inp.value.length;
   });
  }
