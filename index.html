@@ -1590,8 +1590,18 @@ function recOther(){const op=S.jobs.filter(j=>(j.status||'open')==='open');if(!S
 const pool = S.cands;
  return `<h2 style="margin-top:28px">Rekomendasi Posisi Lain untuk Kandidat <span class="mu">(lowongan Open: ${op.length})</span></h2><div class="tb"><select id="rc" onchange="S.rc=this.value;S.rj=null;render()">${pool.map(c=>`<option value="${c.id}" ${c.id===S.rc?'selected':''}>${e(c.name)} \u2013 ${e(jobOf(c.jobId)?.title||'-')}</option>`).join('')}</select><button class="btn" onclick="recJobs(S.rc)" ${S.busy?'disabled':''}>Cari Posisi yang Cocok</button></div>${R?(R.length?R.map(x=>{const j=jobOf(x.jid)||{title:'-'};return `<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${e(j.title)}</b><div>Kecocokan ${sc(x.score)} <button class="btn sec" onclick="addToJob('${S.rc}','${x.jid}')">+ Pipeline</button></div></div><p><b>${e(x.rec)}</b> \u2014 ${e(x.why)}</p></div>`}).join(''):'<p class="mu">Tidak ada lowongan lain berstatus Open.</p>'):'<p class="mu">Pilih kandidat, lalu klik tombol untuk melihat posisi lain berstatus Open yang cocok (memakai mesin penilaian yang sama dengan screening CV).</p>'}`}
 async function recJobs(cid){const c=S.cands.find(x=>x.id===cid);if(!c)return;const jobs=S.jobs.filter(j=>j.id!==c.jobId&&(j.status||'open')==='open');if(!jobs.length){S.rj={cid,list:[]};render();return}
- S.busy=true;S.rj=null;render();let n=0;const t=c.text||[c.name,(c.skills||[]).join(', '),c.years+' tahun pengalaman',c.summary].join('. ');
- await Promise.all(jobs.filter(j=>!(c.m||{})[j.id]).map(async j=>{const r=await screen(j,t,c.name);(c.m=c.m||{})[j.id]={score:Math.round(+r.score||0),rec:r.rec||'',why:r.recWhy||r.summary||'',bd:r.bd||{}};toast(`AI menilai kecocokan: ${++n}`,0)}));
+ S.busy=true;S.rj=null;render();let n=0;
+ let txt=c.text||'';
+ if(txt.replace(/\s+/g,'').length<100&&c.cvId){toast('Membaca teks CV dari Google Drive\u2026',0);const dTxt=await readCvFromDrive(c.cvId);if(dTxt){txt=dTxt.slice(0,8000);c.text=txt}}
+ const t=txt||[c.name,(c.skills||[]).join(', '),c.years+' tahun pengalaman',c.summary].join('. ');
+ c.m=c.m||{};
+ for(const j of jobs){
+  const prev=c.m[j.id];
+  if(prev&&!/AI tidak tersedia/i.test(prev.why||''))continue;
+  toast(`AI menilai kecocokan (${++n}/${jobs.length}): ${j.title}\u2026`,0);
+  const r=await screen(j,t,c.name);
+  c.m[j.id]={score:Math.round(+r.score||0),rec:r.rec||'',why:r.recWhy||r.summary||'',bd:r.bd||{}};
+ }
  save();S.rj={cid,list:jobs.map(j=>({jid:j.id,...c.m[j.id]})).sort((a,b)=>b.score-a.score)};S.busy=false;hide();render()}
 function addToJob(cid,jid){const c=S.cands.find(x=>x.id===cid),f=(c.m||{})[jid];if(!f)return;S.cands.push({...c,id:uid(),jobId:jid,stage:'applied',score:f.score,rec:f.rec,recWhy:f.why,bd:f.bd||c.bd,notes:[],m:{},aiv:[]});save();toast('Ditambahkan ke pipeline posisi tersebut');render()}
 
@@ -1672,10 +1682,18 @@ function delUser(id){const u=S.users.find(x=>x.id===id);if(!u||!can('users'))ret
 function pwModal(){$('#mod').innerHTML=`<div class="ov" onclick="if(event.target===this)closeM()"><div class="md2"><h2>Ubah Password</h2><div class="grid"><input type="password" id="o1" placeholder="Password saat ini"><input type="password" id="o2" placeholder="Password baru (min. 8 karakter)"><input type="password" id="o3" placeholder="Ulangi password baru"></div><div class="tb" style="margin-top:14px"><button class="btn" onclick="changePw()">Simpan</button><button class="btn sec" onclick="closeM()">Batal</button></div></div></div>`}
 async function changePw(){const n=$('#o2').value;if(n.length<8||n!==$('#o3').value)return toast('Password baru min. 8 karakter dan harus sama',4000);if((await hp($('#o1').value,AU.salt))!==AU.hash)return toast('Password saat ini salah',4000);const salt=rs(),nu={...AU,salt,hash:await hp(n,salt)};S.users[S.users.findIndex(x=>x.id===AU.id)]=nu;AU=nu;save();closeM();toast('Password diubah')}
 
-/* ---------- Posisi lain otomatis ---------- */
+/* ---------- Posisi lain otomatis ---------- */  
 function otherFor(c){return S.jobs.filter(j=>j.id!==c.jobId&&(j.status||'open')==='open'&&(c.m||{})[j.id]&&c.m[j.id].score>=CFG().minOther).map(j=>({jid:j.id,...c.m[j.id]})).sort((a,b)=>b.score-a.score)}
-async function fillOther(ids){const T=[];ids.forEach(id=>{const c=S.cands.find(x=>x.id===id);if(c)S.jobs.filter(j=>j.id!==c.jobId&&(j.status||'open')==='open'&&!(c.m||{})[j.id]).forEach(j=>T.push([c,j]))});if(!T.length)return;S.ob=true;let n=0;
- for(let i=0;i<T.length;i+=4)await Promise.all(T.slice(i,i+4).map(async([c,j])=>{const t=c.text||[c.name,(c.skills||[]).join(', '),c.years+' tahun pengalaman',c.summary].join('. ');const r=await screen(j,t,c.name);(c.m=c.m||{})[j.id]={score:Math.round(+r.score||0),rec:r.rec||'',why:r.recWhy||r.summary||'',bd:r.bd||{}};toast(`AI menilai posisi lain: ${++n}/${T.length}`,0)}));S.ob=false;save()}
+async function fillOther(ids){const T=[];ids.forEach(id=>{const c=S.cands.find(x=>x.id===id);if(c)S.jobs.filter(j=>j.id!==c.jobId&&(j.status||'open')==='open'&&(!(c.m||{})[j.id]||/AI tidak tersedia/i.test((c.m[j.id]||{}).why||''))).forEach(j=>T.push([c,j]))});if(!T.length)return;S.ob=true;let n=0;
+ for(const[c,j]of T){
+  let txt=c.text||'';
+  if(txt.replace(/\s+/g,'').length<100&&c.cvId){const dTxt=await readCvFromDrive(c.cvId);if(dTxt){txt=dTxt.slice(0,8000);c.text=txt}}
+  const t=txt||[c.name,(c.skills||[]).join(', '),c.years+' tahun pengalaman',c.summary].join('. ');
+  const r=await screen(j,t,c.name);
+  (c.m=c.m||{})[j.id]={score:Math.round(+r.score||0),rec:r.rec||'',why:r.recWhy||r.summary||'',bd:r.bd||{}};
+  toast(`AI menilai posisi lain: ${++n}/${T.length}`,0);
+ }
+ S.ob=false;save()}
 
 /* ---------- Konfigurasi & Pengaturan ---------- */
 const CD={co:'Olsera',legal:'PT Olsera Indonesia Pratama',hrEmail:'',wMin:75,wMid:55,minOther:50,auto:true,recWc:40,recWi:60,wSk:35,wEx:30,wEd:10,wFi:25,slotDur:30,ws:'09:00',we:'17:00',mode:'Online',allowPick:true,needCV:true,welcome:'Terima kasih telah melamar. Lengkapi data Anda dan unggah CV PDF di bawah ini.',sess:12,maxTry:5,lock:60,ttl:30,tHire:30,tConv:15,tScore:70,tApp:20,tScr:2,tShort:25,costAd:500000,costTest:150000,costOnboard:350000,eConv:8,ivOn:true,ivReqSched:true,ivSameDay:false,ivPersona:'Alya',ivLang:'Indonesia',ivTone:'Profesional & ramah',ivQ:8,ivMax:30,ivDiff:'Menengah',ivFollow:true,ivFocus:'Kompetensi teknis, pengalaman nyata, problem solving, komunikasi, kecocokan budaya kerja, dan motivasi',ivCustomQ:'',ivInstr:'',ivIntro:'Halo {nama}, saya {ai}, pewawancara AI dari {perusahaan}. Hari ini kita akan berdiskusi tentang posisi {posisi}. Tidak ada jawaban benar atau salah, jawablah sejelas mungkin dan sertakan contoh nyata bila ada. Kita mulai ya.',ivEnd:'Terima kasih {nama}, wawancara sudah selesai. Tim HR kami akan meninjau hasilnya dan menghubungi Anda untuk langkah berikutnya.',ivWK:35,ivWC:20,ivWP:20,ivWB:15,ivWM:10,ivPass:75,ivMid:55,ivTTS:true,ivSTT:true,ivNote:true};
