@@ -2014,7 +2014,7 @@ function authOK(){if(!UL)return false;if(!AU){try{const s=JSON.parse(localStorag
 function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].join();if(sig===authSig&&$('#app input'))return;authSig=sig;
  let h='';
  const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;
- const getBrandSrc=()=>{const el=document.querySelector('.lg');return (el&&el.getAttribute('src'))||(el&&el.src)||'./Recruitment_Hub_Logo_512x512.png';};
+ const getBrandSrc=()=>{const el=document.querySelector('.lg');return (el&&el.getAttribute('src'))||(el&&el.src)||'./Recruitment Hub Logo.png';};
  if (!UL) {
   const appEl = $('#app');
   if (appEl) {
@@ -2030,7 +2030,7 @@ function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].
         '<div class="th-cloud th-cloud-2"></div>' +
         '<div class="th-cloud th-cloud-3"></div>' +
         '<div class="th-stage">' +
-          '<div class="th-brand-wrap"><img src="' + brandSrc + '" alt="Olsera" class="th-brand-logo"></div>' +
+          '<div class="th-brand-wrap"><img src="' + brandSrc + '" alt="Olsera" class="th-brand-logo" onerror="if(this.dataset.fb)return;this.dataset.fb=1;this.src=\'./Recruitment Hub Logo.png\';"></div>' +
           '<div class="th-bento-card"><img src="./hr-character-loader.png" alt="Karakter Olsera TalentHub" class="th-char-img"></div>' +
           '<div class="th-status-card">' +
             '<div class="th-progress-track"><div class="th-progress-fill" id="thProgressFill" style="width:10%"><span class="th-progress-pct" id="thProgressPct">10%</span></div></div>' +
