@@ -452,15 +452,155 @@ details>summary{list-style:revert}
   .mob-nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .mob-nav button.on{color:var(--ac);background:var(--acs)}
 }
+.th-ring {
+  position: absolute;
+  border-radius: 999px;
+  border: 28px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    10px 14px 26px rgba(22, 57, 123, 0.06),
+    inset 4px 5px 12px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+.th-ring-tl { width: 240px; height: 240px; top: -70px; left: -80px; }
+.th-ring-tr { width: 260px; height: 260px; top: -60px; right: -90px; }
+.th-ring-bl { width: 280px; height: 280px; bottom: -95px; left: -85px; }
+.th-ring-br { width: 310px; height: 310px; bottom: -105px; right: -85px; }
+
+.th-cloud {
+  position: absolute;
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow:
+    0 12px 24px rgba(22, 57, 123, 0.08),
+    inset 0 -5px 10px rgba(109, 206, 245, 0.25);
+  pointer-events: none;
+  animation: thCloudFloat 6s ease-in-out infinite;
+}
+
+.th-cloud::before,
+.th-cloud::after {
+  content: "";
+  position: absolute;
+  background: #ffffff;
+  border-radius: 999px;
+}
+
+.th-cloud-1 { width: 110px; height: 34px; top: 22%; left: 18%; }
+.th-cloud-1::before { width: 48px; height: 48px; top: -22px; left: 16px; }
+.th-cloud-1::after { width: 38px; height: 38px; top: -15px; right: 16px; }
+
+.th-cloud-2 { width: 100px; height: 30px; top: 18%; right: 20%; animation-delay: -2s; }
+.th-cloud-2::before { width: 44px; height: 44px; top: -20px; left: 14px; }
+.th-cloud-2::after { width: 34px; height: 34px; top: -13px; right: 14px; }
+
+.th-cloud-3 { width: 120px; height: 36px; bottom: 22%; right: 19%; animation-delay: -4s; }
+.th-cloud-3::before { width: 52px; height: 52px; top: -24px; left: 18px; }
+.th-cloud-3::after { width: 40px; height: 40px; top: -16px; right: 18px; }
+
+@keyframes thCloudFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
 .th-stage {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   max-width: 440px;
   width: 100%;
-  margin: 36px auto;
+  margin: 32px auto;
+}
+
+.th-bento-card {
+  width: 248px;
+  height: 248px;
+  background: linear-gradient(160deg, #ffffff 0%, #f4fafe 100%);
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  border-radius: 28px;
+  box-shadow:
+    0 18px 34px rgba(22, 57, 123, 0.12),
+    inset 0 5px 12px rgba(255, 255, 255, 0.95),
+    inset 0 -6px 14px rgba(0, 128, 197, 0.1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  padding: 10px 12px 0;
+}
+
+.th-char-img {
+  width: 100%;
+  height: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 18px;
+  filter: drop-shadow(0 8px 14px rgba(22, 57, 123, 0.14));
+  animation: thCharBob 2.6s ease-in-out infinite;
+}
+
+@keyframes thCharBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.th-status-card {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(160deg, #ffffff 0%, #f5fafe 100%);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 14px 18px 16px;
+  text-align: center;
+  box-shadow:
+    0 14px 28px rgba(22, 57, 123, 0.1),
+    inset 0 4px 10px rgba(255, 255, 255, 0.95);
+}
+
+.th-progress-track {
+  width: 100%;
+  height: 18px;
+  background: #e2eef7;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 5px rgba(22, 57, 123, 0.12);
+  margin-bottom: 12px;
+}
+
+.th-progress-fill {
+  height: 100%;
+  width: 0%;
+  min-width: 42px;
+  background: linear-gradient(90deg, #16397b 0%, #0080c5 65%, #3aa7dc 100%);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.th-progress-pct {
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.th-loader-title {
+  font: 800 16px/1.25 'Montserrat Alternates', Montserrat, sans-serif;
+  color: #16397b;
+  margin: 0 0 6px;
+}
+
+.th-loader-status {
+  font-size: 11px;
+  font-weight: 500;
+  color: #5f7399;
+  min-height: 16px;
+  margin: 0;
 }
 
 .th-brand-wrap {
@@ -869,9 +1009,11 @@ function sync(){for(const[c,a]of COLS()){const ids=new Set(a.map(x=>x.id));
  for(const x of a){const j=JSON.stringify(x);if(last[c+'/'+x.id]!==j){last[c+'/'+x.id]=j;wr(c+'/'+x.id,()=>DB.collection(c).doc(x.id).set(x))}}
  for(const k of Object.keys(last))if(k.startsWith(c+'/')&&!ids.has(k.slice(c.length+1))){const id=k.slice(c.length+1);delete last[k];wr('d:'+k,()=>DB.collection(c).doc(id).delete())}}}
 async function load(){
- const setBootProg=(pct,msg)=>{
-  const bar=document.getElementById('thMainLoaderBar'),sub=document.getElementById('thMainLoaderSub');
-  if(bar)bar.style.width=pct+'%';
+const setBootProg=(pct,msg)=>{
+  const p=Math.max(0,Math.min(100,Math.round(pct)));
+  const bar=document.getElementById('thProgressFill'),pctEl=document.getElementById('thProgressPct'),sub=document.getElementById('thLoaderStatus');
+  if(bar)bar.style.width=p+'%';
+  if(pctEl)pctEl.textContent=p+'%';
   if(sub&&msg)sub.textContent=msg;
  };
  setBootProg(28,'Membaca cache lokal...');
@@ -1938,18 +2080,24 @@ function authOK(){if(!UL)return false;if(!AU){try{const s=JSON.parse(localStorag
 function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].join();if(sig===authSig&&$('#app input'))return;authSig=sig;
  let h='';
  const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;
- if(!UL){
-  const clayLoaderEl=document.getElementById('th-clay-loader');
-  if(clayLoaderEl){clayLoaderEl.classList.add('is-hidden');clayLoaderEl.style.display='none';}
-  $('#app').innerHTML=`
-   <div class="clay-main-loader" style="max-width:440px;margin:48px auto;padding:28px 24px;border-radius:28px;background:linear-gradient(145deg,#f4f9ff,#e6f2fc);box-shadow:14px 14px 28px rgba(22,57,123,.08),-10px -10px 24px #ffffff,inset 0 1px 0 rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.85);text-align:center">
-    <div style="margin-bottom:14px"><img src="${$('.lg').src}" style="height:56px;object-fit:contain"></div>
-    <div style="font-weight:800;font-size:17px;color:#16397b;margin-bottom:6px">Menyiapkan Portal Rekrutmen</div>
-    <div id="thMainLoaderSub" style="font-size:13px;color:#52698a;margin-bottom:16px">Menghubungkan ke server\u2026</div>
-    <div style="height:10px;width:100%;border-radius:999px;background:#dceaf7;box-shadow:inset 2px 2px 5px rgba(22,57,123,.12);overflow:hidden">
-     <div id="thMainLoaderBar" style="height:100%;width:45%;border-radius:999px;background:linear-gradient(90deg,#16397b,#0080c5,#6dcef5);transition:width .35s ease"></div>
-    </div>
-   </div>`;
+ f(!UL){
+  if(!document.getElementById('thProgressFill')){
+   $('#app').innerHTML=`
+    <div class="th-stage" style="max-width:440px;margin:32px auto">
+     <div class="th-bento-card">
+      <img src="./hr-character-loader.png" alt="Karakter Olsera TalentHub" class="th-char-img">
+     </div>
+     <div class="th-status-card" style="width:100%;max-width:340px">
+      <div class="th-progress-track">
+       <div class="th-progress-fill" id="thProgressFill" style="width:45%">
+        <span class="th-progress-pct" id="thProgressPct">45%</span>
+       </div>
+      </div>
+      <h2 class="th-loader-title">Menyiapkan Portal<br>Rekrutmen</h2>
+      <p class="th-loader-status" id="thLoaderStatus">Menghubungkan ke server\u2026</p>
+     </div>
+    </div>`;
+  }
   return;
  }
  else if(UERR)h='<h3>Akses ditolak</h3><p>Akun Anda belum berstatus Editor sehingga data pengguna tidak dapat dibaca. Hubungi pemilik aplikasi.</p>';
