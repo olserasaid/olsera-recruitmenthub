@@ -2080,26 +2080,26 @@ function authOK(){if(!UL)return false;if(!AU){try{const s=JSON.parse(localStorag
 function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].join();if(sig===authSig&&$('#app input'))return;authSig=sig;
  let h='';
  const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;
- f(!UL){
-  if(!document.getElementById('thProgressFill')){
-   $('#app').innerHTML=`
-    <div class="th-stage" style="max-width:440px;margin:32px auto">
-     <div class="th-bento-card">
-      <img src="./hr-character-loader.png" alt="Karakter Olsera TalentHub" class="th-char-img">
-     </div>
-     <div class="th-status-card" style="width:100%;max-width:340px">
-      <div class="th-progress-track">
-       <div class="th-progress-fill" id="thProgressFill" style="width:45%">
-        <span class="th-progress-pct" id="thProgressPct">45%</span>
-       </div>
-      </div>
-      <h2 class="th-loader-title">Menyiapkan Portal<br>Rekrutmen</h2>
-      <p class="th-loader-status" id="thLoaderStatus">Menghubungkan ke server\u2026</p>
-     </div>
-    </div>`;
+ if (!UL) {
+  if (!document.getElementById('thProgressFill')) {
+    $('#app').innerHTML =
+      '<div class="th-stage" style="max-width:440px;margin:32px auto">' +
+        '<div class="th-bento-card">' +
+          '<img src="./hr-character-loader.png" alt="Karakter Olsera TalentHub" class="th-char-img">' +
+        '</div>' +
+        '<div class="th-status-card" style="width:100%;max-width:340px">' +
+          '<div class="th-progress-track">' +
+            '<div class="th-progress-fill" id="thProgressFill" style="width:45%">' +
+              '<span class="th-progress-pct" id="thProgressPct">45%</span>' +
+            '</div>' +
+          '</div>' +
+          '<h2 class="th-loader-title">Menyiapkan Portal<br>Rekrutmen</h2>' +
+          '<p class="th-loader-status" id="thLoaderStatus">Menghubungkan ke server\u2026</p>' +
+        '</div>' +
+      '</div>';
   }
   return;
- }
+}
  else if(UERR)h='<h3>Akses ditolak</h3><p>Akun Anda belum berstatus Editor sehingga data pengguna tidak dapat dibaca. Hubungi pemilik aplikasi.</p>';
  else if(!S.users.length)h=`<h2>Setup Super Admin</h2><p class="mu">Belum ada akun. Buat akun Super Admin pertama.</p><div class="grid"><input type="text" id="an" placeholder="Nama lengkap"><input type="text" id="au" placeholder="Username"><input type="text" id="ae" placeholder="Email"><input type="password" id="ap" placeholder="Password (min. 8 karakter)"><button class="btn" onclick="setupSA()">Buat Super Admin</button></div>`;
  else if(AV==='forgot')h=`<h2>Lupa Password</h2><p class="mu">Masukkan username atau email. Permintaan dikirim ke Super Admin, yang akan memberi Anda kode reset.</p><div class="grid"><input type="text" id="au" placeholder="Username atau email"><button class="btn" onclick="reqReset()">Kirim Permintaan</button><button class="btn sec" onclick="setAV('reset')">Saya sudah punya kode</button><button class="btn sec" onclick="setAV('login')">Kembali</button></div>`;
