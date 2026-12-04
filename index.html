@@ -452,86 +452,15 @@ details>summary{list-style:revert}
   .mob-nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .mob-nav button.on{color:var(--ac);background:var(--acs)}
 }
-.th-loader-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  overflow: hidden;
-  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
-  color: #16397b;
-  background: linear-gradient(180deg, #e7f5fc 0%, #d4ecfa 55%, #e3f3fc 100%);
-  transition: opacity 0.4s ease, visibility 0.4s ease;
-}
-
-.th-loader-overlay.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.th-ring {
-  position: absolute;
-  border-radius: 999px;
-  border: 28px solid rgba(255, 255, 255, 0.55);
-  box-shadow:
-    10px 14px 26px rgba(22, 57, 123, 0.06),
-    inset 4px 5px 12px rgba(255, 255, 255, 0.9);
-  pointer-events: none;
-}
-
-.th-ring-tl { width: 240px; height: 240px; top: -70px; left: -80px; }
-.th-ring-tr { width: 260px; height: 260px; top: -60px; right: -90px; }
-.th-ring-bl { width: 280px; height: 280px; bottom: -95px; left: -85px; }
-.th-ring-br { width: 310px; height: 310px; bottom: -105px; right: -85px; }
-
-.th-cloud {
-  position: absolute;
-  background: #ffffff;
-  border-radius: 999px;
-  box-shadow:
-    0 12px 24px rgba(22, 57, 123, 0.08),
-    inset 0 -5px 10px rgba(109, 206, 245, 0.25);
-  pointer-events: none;
-  animation: thCloudFloat 6s ease-in-out infinite;
-}
-
-.th-cloud::before,
-.th-cloud::after {
-  content: "";
-  position: absolute;
-  background: #ffffff;
-  border-radius: 999px;
-}
-
-.th-cloud-1 { width: 110px; height: 34px; top: 22%; left: 18%; }
-.th-cloud-1::before { width: 48px; height: 48px; top: -22px; left: 16px; }
-.th-cloud-1::after { width: 38px; height: 38px; top: -15px; right: 16px; }
-
-.th-cloud-2 { width: 100px; height: 30px; top: 18%; right: 20%; animation-delay: -2s; }
-.th-cloud-2::before { width: 44px; height: 44px; top: -20px; left: 14px; }
-.th-cloud-2::after { width: 34px; height: 34px; top: -13px; right: 14px; }
-
-.th-cloud-3 { width: 120px; height: 36px; bottom: 22%; right: 19%; animation-delay: -4s; }
-.th-cloud-3::before { width: 52px; height: 52px; top: -24px; left: 18px; }
-.th-cloud-3::after { width: 40px; height: 40px; top: -16px; right: 18px; }
-
-@keyframes thCloudFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-
 .th-stage {
   position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  max-width: 92vw;
+  gap: 14px;
+  max-width: 440px;
+  width: 100%;
+  margin: 36px auto;
 }
 
 .th-brand-wrap {
@@ -3519,77 +3448,14 @@ function labelMobileTables() {
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootLogo);
   else bootLogo();
 })();
-/* ===== Claymorphism Loader Integration & Fail-Safe ===== */
+/* ===== Claymorphism Loader Integration & Fail-Safe (Dinonaktifkan) ===== */
 (function () {
   const overlay = document.getElementById("th-clay-loader");
-  const fill = document.getElementById("thProgressFill");
-  const pctEl = document.getElementById("thProgressPct");
-  const statusEl = document.getElementById("thLoaderStatus");
-  if (!overlay || !fill || !pctEl || !statusEl) return;
-
-  let currentPct = 8;
-  let closed = false;
-
-  function setProgress(nextPct, message) {
-    if (closed) return;
-    currentPct = Math.max(currentPct, Math.min(100, Math.round(nextPct)));
-    fill.style.width = `${currentPct}%`;
-    pctEl.textContent = `${currentPct}%`;
-    if (message) statusEl.textContent = message;
-  }
-
-  function hideLoader() {
-    if (closed) return;
-    closed = true;
-    setProgress(100, "Siap digunakan!");
-    setTimeout(() => {
-      overlay.classList.add("is-hidden");
-      setTimeout(() => overlay.remove(), 450);
-    }, 220);
-  }
-
+  if (overlay) overlay.remove();
   window.TalentHubLoader = {
-    progress: setProgress,
-    done: hideLoader
+    progress: function () {},
+    done: function () {}
   };
-
-  setProgress(18, "Memuat komponen antarmuka...");
-
-  const stepTimer = setInterval(() => {
-    if (closed) {
-      clearInterval(stepTimer);
-      return;
-    }
-    if (currentPct < 85) {
-      const msg = currentPct < 45
-        ? "Menyiapkan modul rekrutmen..."
-        : "Menyinkronkan data kandidat & lowongan...";
-      setProgress(currentPct + 14, msg);
-    }
-  }, 450);
-
-  function forceCloseOverlay() {
-    clearInterval(stepTimer);
-    hideLoader();
-    setTimeout(() => {
-      const el = document.getElementById("th-clay-loader");
-      if (el) {
-        el.classList.add("is-hidden");
-        el.style.display = "none";
-        el.style.opacity = "0";
-        el.style.pointerEvents = "none";
-      }
-    }, 500);
-  }
-
-  window.addEventListener("load", () => {
-    clearInterval(stepTimer);
-    setProgress(92, "Menyelesaikan tampilan...");
-    setTimeout(forceCloseOverlay, 250);
-  }, { once: true });
-
-  // Pastikan tampil/masuk halaman dalam maksimal 3 detik agar tidak nyangkut
-  setTimeout(forceCloseOverlay, 3000);
 })();
 </script>
 </body></html>
