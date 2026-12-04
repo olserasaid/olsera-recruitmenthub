@@ -3600,7 +3600,6 @@ function labelMobileTables() {
 })();
 /* ===== Claymorphism Loader Integration & Fail-Safe ===== */
 (function () {
-  return;
   const overlay = document.getElementById("th-clay-loader");
   const fill = document.getElementById("thProgressFill");
   const pctEl = document.getElementById("thProgressPct");
@@ -3658,6 +3657,22 @@ function labelMobileTables() {
     clearInterval(stepTimer);
     hideLoader();
   }, 6000);
+})();
+(function () {
+  function killStuckSplash() {
+    if (window.TalentHubLoader && typeof window.TalentHubLoader.done === "function") {
+      window.TalentHubLoader.done();
+    }
+    const el = document.getElementById("th-clay-loader");
+    if (el) {
+      el.classList.add("is-hidden");
+      el.style.display = "none";
+      el.style.opacity = "0";
+      el.style.pointerEvents = "none";
+    }
+  }
+  window.addEventListener("load", () => setTimeout(killStuckSplash, 200), { once: true });
+  setTimeout(killStuckSplash, 1500);
 })();
 </script>
 </body></html>
