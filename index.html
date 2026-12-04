@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olsera Talent Hub – Rekrutmen Berbasis AI</title>
 <link rel="icon" type="image/png" href="./Recruitment_Hub_Logo_512x512.png">
 <link rel="apple-touch-icon" href="./Recruitment_Hub_Logo_192x192.png">
@@ -272,9 +272,14 @@ details>summary{list-style:revert}
 /* ===== Mobile-First PWA Layout & Bottom Navigation ===== */
 .mob-nav{display:none}
 @media(max-width:768px){
+  html,body{max-width:100%;overflow-x:hidden}
   header{display:none!important}
   body:not(.nosb){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
   body:not(.nosb) #toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+
+  /* Anti Auto-Zoom saat Input/Dropdown Diketuk */
+  select,input[type=text],input[type=password],input[type=date],input[type=time],input[type=month],input[type=number],textarea{font-size:16px!important}
+  .rmain,.card,.kpi-sec,.mgmt-sec,.eff,.rcard,.pj,.cvx-wrap{min-width:0!important;max-width:100%!important}
 
   /* Compact App Bar di Atas */
   #top{
@@ -291,7 +296,7 @@ details>summary{list-style:revert}
   main{margin-left:0!important;padding:4px 12px 20px!important}
   main>h2:first-child{display:none}
   .tb{gap:8px!important;margin-bottom:10px!important}
-  .tb select,.tb input{padding:7px 10px!important;font-size:12.5px!important}
+  .tb select,.tb input{padding:7px 10px!important;font-size:16px!important}
   .kpi-sec,.mgmt-sec,.eff,.card{padding:14px!important;border-radius:18px!important}
   .kpi-hd{margin-bottom:12px!important}
   .kpi-hd h3{font-size:14px!important}
