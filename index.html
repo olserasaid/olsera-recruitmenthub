@@ -1937,6 +1937,7 @@ function authOK(){if(!UL)return false;if(!AU){try{const s=JSON.parse(localStorag
  if(AU){const u=S.users.find(x=>x.id===AU.id);if(!u||u.active===false){AU=null;try{localStorage.removeItem('tf_sess')}catch(x){}}else AU=u}return !!AU}
 function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].join();if(sig===authSig&&$('#app input'))return;authSig=sig;
  let h='';
+ const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;
  if(!UL){
   const clayLoaderEl=document.getElementById('th-clay-loader');
   if(clayLoaderEl){clayLoaderEl.classList.add('is-hidden');clayLoaderEl.style.display='none';}
@@ -1951,7 +1952,6 @@ function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].
    </div>`;
   return;
  }
- const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;
  else if(UERR)h='<h3>Akses ditolak</h3><p>Akun Anda belum berstatus Editor sehingga data pengguna tidak dapat dibaca. Hubungi pemilik aplikasi.</p>';
  else if(!S.users.length)h=`<h2>Setup Super Admin</h2><p class="mu">Belum ada akun. Buat akun Super Admin pertama.</p><div class="grid"><input type="text" id="an" placeholder="Nama lengkap"><input type="text" id="au" placeholder="Username"><input type="text" id="ae" placeholder="Email"><input type="password" id="ap" placeholder="Password (min. 8 karakter)"><button class="btn" onclick="setupSA()">Buat Super Admin</button></div>`;
  else if(AV==='forgot')h=`<h2>Lupa Password</h2><p class="mu">Masukkan username atau email. Permintaan dikirim ke Super Admin, yang akan memberi Anda kode reset.</p><div class="grid"><input type="text" id="au" placeholder="Username atau email"><button class="btn" onclick="reqReset()">Kirim Permintaan</button><button class="btn sec" onclick="setAV('reset')">Saya sudah punya kode</button><button class="btn sec" onclick="setAV('login')">Kembali</button></div>`;
