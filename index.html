@@ -536,14 +536,17 @@ details>summary{list-style:revert}
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 2px;
+  width: 236px;
+  margin: 0 auto 2px;
 }
 
 #app.th-loading-mode .th-brand-logo {
-  height: 54px;
-  width: auto;
-  max-width: 240px;
+  width: 100%;
+  max-width: 236px;
+  height: auto;
+  max-height: 72px;
   object-fit: contain;
+  display: block;
   filter: drop-shadow(0 6px 14px rgba(22, 57, 123, 0.12));
 }
 
@@ -933,12 +936,42 @@ function sync(){for(const[c,a]of COLS()){const ids=new Set(a.map(x=>x.id));
  for(const x of a){const j=JSON.stringify(x);if(last[c+'/'+x.id]!==j){last[c+'/'+x.id]=j;wr(c+'/'+x.id,()=>DB.collection(c).doc(x.id).set(x))}}
  for(const k of Object.keys(last))if(k.startsWith(c+'/')&&!ids.has(k.slice(c.length+1))){const id=k.slice(c.length+1);delete last[k];wr('d:'+k,()=>DB.collection(c).doc(id).delete())}}}
 async function load(){
-const setBootProg=(pct,msg)=>{
-  const p=Math.max(0,Math.min(100,Math.round(pct)));
+let realBootPct=10,realDataPct=0,realFinished=false;
+ const renderActualProg=(msg)=>{
+  const docWeight=document.readyState==='complete'?45:(document.readyState==='interactive'?25:10);
+  const imgs=Array.from(document.querySelectorAll('#app.th-loading-mode img'));
+  const loadedImgs=imgs.filter(im=>im.complete).length;
+  const imgWeight=imgs.length?Math.round((loadedImgs/imgs.length)*25):25;
+  const computed=realFinished?100:Math.max(realBootPct,Math.min(99,docWeight+imgWeight+Math.round(realDataPct*0.3)));
+  realBootPct=Math.max(realBootPct,computed);
   const bar=document.getElementById('thProgressFill'),pctEl=document.getElementById('thProgressPct'),sub=document.getElementById('thLoaderStatus');
-  if(bar)bar.style.width=p+'%';
-  if(pctEl)pctEl.textContent=p+'%';
+  if(bar)bar.style.width=realBootPct+'%';
+  if(pctEl)pctEl.textContent=realBootPct+'%';
   if(sub&&msg)sub.textContent=msg;
+ };
+ const setBootProg=(pct,msg)=>{
+  if(typeof pct==='number'&&!Number.isNaN(pct)){
+   if(pct>=100){realFinished=true;realDataPct=100;}
+   else realDataPct=Math.max(realDataPct,Math.min(100,Math.round(pct)));
+  }
+  renderActualProg(msg);
+ };
+ const bindActualPageProgress=()=>{
+  renderActualProg('Memuat struktur halaman\u2026');
+  document.addEventListener('readystatechange',()=>{
+   renderActualProg(document.readyState==='complete'?'Aset halaman selesai dimuat\u2026':'Menyiapkan komponen antarmuka\u2026');
+  });
+  window.addEventListener('load',()=>{
+   renderActualProg('Menyinkronkan data aplikasi\u2026');
+  },{once:true});
+  const mo=new MutationObserver(()=>renderActualProg());
+  if(document.body)mo.observe(document.body,{childList:true,subtree:true});
+  setTimeout(()=>mo.disconnect(),15000);
+ };
+ bindActualPageProgress();
+ window.TalentHubLoader={
+  progress:(pct,msg)=>setBootProg(pct,msg),
+  done:(msg)=>{realFinished=true;renderActualProg(msg||'Selesai');}
  };
  setBootProg(28,'Membaca cache lokal...');
  try{const r=JSON.parse(localStorage.getItem('tf1')||'null');if(r){S.jobs=r.jobs||[];S.cands=r.cands||[];S.ivs=r.ivs||[];S.slots=r.slots||[];S.apps=r.apps||[];S.users=r.users||[];S.resets=r.resets||[];S.cfg=r.cfg||[];S.costs=r.costs||[]}}catch(x){}if(!S.jobs.length&&!PT)seed();render();
@@ -2023,9 +2056,9 @@ function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].
           '<div class="th-brand-wrap"><img src="' + brandSrc + '" alt="Olsera" class="th-brand-logo"></div>' +
           '<div class="th-bento-card"><img src="./hr-character-loader.png" alt="Karakter Olsera TalentHub" class="th-char-img"></div>' +
           '<div class="th-status-card">' +
-            '<div class="th-progress-track"><div class="th-progress-fill" id="thProgressFill" style="width:45%"><span class="th-progress-pct" id="thProgressPct">45%</span></div></div>' +
+            '<div class="th-progress-track"><div class="th-progress-fill" id="thProgressFill" style="width:10%"><span class="th-progress-pct" id="thProgressPct">10%</span></div></div>' +
             '<h2 class="th-loader-title">Menyiapkan Portal<br>Rekrutmen</h2>' +
-            '<p class="th-loader-status" id="thLoaderStatus">Menghubungkan ke server\u2026</p>' +
+            '<p class="th-loader-status" id="thLoaderStatus">Memulai pemuatan halaman\u2026</p>' +
           '</div>' +
         '</div>';
     }
