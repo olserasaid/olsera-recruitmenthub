@@ -49,6 +49,14 @@ main h2{font-size:17px}
 /* Sidebar Claymorphism */
 header{position:fixed;left:0;top:0;bottom:0;width:86px;display:flex;flex-direction:column;align-items:center;flex-wrap:nowrap;gap:10px;padding:14px 8px;background:var(--col);border:0;border-right:1px solid #dbe7f1cc;box-shadow:4px 0 20px -4px #16397b14,inset -2px 0 4px #16397b0a,inset 2px 0 3px #ffffffeb;z-index:15;overflow-y:auto}
 .lg{width:58px;height:58px;object-fit:contain;background:#fff;padding:9px;border-radius:20px;border:1px solid #dbe7f1aa;box-shadow:var(--clay-sm)}.logo{display:none}
+html.has-custom-logo .pjmark,html.has-custom-logo .pwlogo,html.has-custom-logo .jmark{background:#fff var(--logo) no-repeat center/76% auto!important}
+.logo-up-box{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px;margin-bottom:14px;background:var(--bg);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--clay-in)}
+.logo-prev{width:74px;height:74px;flex:none;background:#fff;padding:10px;border-radius:20px;border:1px solid #dbe7f1cc;box-shadow:var(--clay-sm);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo-prev img{width:100%;height:100%;object-fit:contain}
+.logo-up-info{flex:1;min-width:200px;display:flex;flex-direction:column;gap:7px}
+.logo-up-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.logo-note{font-size:11.5px;line-height:1.45;color:var(--mu);background:var(--acs);border:1px solid #0080c526;border-radius:11px;padding:7px 10px}
+.logo-note b{color:var(--tx)}
 nav{display:flex;flex-direction:column;overflow:visible;width:100%;gap:5px;flex:1;position:relative;z-index:1}
 nav button{border:1px solid transparent;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 3px;border-radius:16px;font:600 10.5px/1.15 Montserrat,system-ui,sans-serif;color:var(--tx);background:none;text-align:center;white-space:normal;cursor:pointer;position:relative;transition:color .2s,transform .18s,background .2s,box-shadow .2s}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
@@ -3154,6 +3162,146 @@ function labelMobileTables() {
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.addEventListener('hashchange', syncMobileNav);
+})();
+/* ===== Custom Company Logo Manager (Pengaturan -> Profil Organisasi) ===== */
+(function initCompanyLogoManager() {
+  const STORAGE_KEY = 'olsera_company_logo';
+  const DEFAULT_LOGO = './Recruitment_Hub Logo.png';
+
+  function getSavedLogo() {
+    try { return localStorage.getItem(STORAGE_KEY) || ''; } catch (_) { return ''; }
+  }
+
+  function applyCompanyLogo(src) {
+    const activeSrc = src || DEFAULT_LOGO;
+    document.documentElement.classList.toggle('has-custom-logo', !!src);
+    document.documentElement.style.setProperty('--logo', `url("${activeSrc}")`);
+
+    document.querySelectorAll('header .lg').forEach(img => {
+      if (img.getAttribute('src') !== activeSrc) img.src = activeSrc;
+    });
+    const fav = document.querySelector('link[rel="icon"]');
+    if (fav) fav.href = activeSrc;
+    const touch = document.querySelector('link[rel="apple-touch-icon"]');
+    if (touch) touch.href = activeSrc;
+  }
+
+  function resizeLogoToPng(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+        reject(new Error('Format file harus PNG, JPG, atau WebP.'));
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        reject(new Error('Ukuran file mentah maksimal 2 MB.'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const pad = Math.round(size * 0.06);
+          const inner = size - pad * 2;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, size, size);
+          const scale = Math.min(inner / img.width, inner / img.height);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          ctx.drawImage(img, Math.round((size - w) / 2), Math.round((size - h) / 2), w, h);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => reject(new Error('Gambar gagal diproses.'));
+        img.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function injectProfilOrganisasiLogoField() {
+    const subHd = document.querySelector('.set-sub-hd');
+    if (!subHd || !/profil organisasi/i.test(subHd.textContent || '')) return;
+    const formCard = subHd.parentElement ? subHd.parentElement.querySelector('.card') : null;
+    if (!formCard || formCard.querySelector('#org-logo-section')) return;
+
+    let draftLogo = getSavedLogo();
+    const wrap = document.createElement('div');
+    wrap.id = 'org-logo-section';
+    wrap.className = 'fl';
+    wrap.innerHTML = `
+      <span>Logo Perusahaan</span>
+      <div class="logo-up-box">
+        <div class="logo-prev"><img id="org-logo-prev-img" src="${draftLogo || DEFAULT_LOGO}" alt="Logo Perusahaan"></div>
+        <div class="logo-up-info">
+          <div class="logo-up-act">
+            <label class="btn sec" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+              Pilih Logo
+              <input type="file" id="org-logo-input" accept="image/png,image/jpeg,image/webp" style="display:none">
+            </label>
+            <button type="button" class="btn dg" id="org-logo-reset" ${draftLogo ? '' : 'style="display:none"'}>Reset Default</button>
+          </div>
+          <div class="logo-note">
+            <b>Ukuran Optimal:</b> Rasio <b>1:1 (Persegi)</b>, resolusi <b>256×256 – 512×512 px</b>, maks. <b>500 KB</b> (format <b>PNG</b> transparan/putih dengan margin tepi ±15%).
+          </div>
+        </div>
+      </div>
+    `;
+
+    formCard.insertBefore(wrap, formCard.firstChild);
+
+    const fileInput = wrap.querySelector('#org-logo-input');
+    const prevImg = wrap.querySelector('#org-logo-prev-img');
+    const resetBtn = wrap.querySelector('#org-logo-reset');
+
+    const notify = (msg) => {
+      if (typeof toast === 'function') toast(msg);
+      else alert(msg);
+    };
+
+    fileInput.onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const optimizedDataUrl = await resizeLogoToPng(file);
+        draftLogo = optimizedDataUrl;
+        prevImg.src = optimizedDataUrl;
+        resetBtn.style.display = '';
+        try { localStorage.setItem(STORAGE_KEY, optimizedDataUrl); } catch (_) {}
+        applyCompanyLogo(optimizedDataUrl);
+        notify('Logo perusahaan berhasil diperbarui.');
+      } catch (err) {
+        notify(err.message || 'Gagal mengunggah logo.');
+      } finally {
+        fileInput.value = '';
+      }
+    };
+
+    resetBtn.onclick = () => {
+      draftLogo = '';
+      prevImg.src = DEFAULT_LOGO;
+      resetBtn.style.display = 'none';
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      applyCompanyLogo('');
+      notify('Logo dikembalikan ke bawaan.');
+    };
+  }
+
+  const bootLogo = () => {
+    applyCompanyLogo(getSavedLogo());
+    injectProfilOrganisasiLogoField();
+    const obs = new MutationObserver(() => {
+      applyCompanyLogo(getSavedLogo());
+      injectProfilOrganisasiLogoField();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  };
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootLogo);
+  else bootLogo();
 })();
 </script>
 </body></html>
