@@ -936,45 +936,19 @@ function sync(){for(const[c,a]of COLS()){const ids=new Set(a.map(x=>x.id));
  for(const x of a){const j=JSON.stringify(x);if(last[c+'/'+x.id]!==j){last[c+'/'+x.id]=j;wr(c+'/'+x.id,()=>DB.collection(c).doc(x.id).set(x))}}
  for(const k of Object.keys(last))if(k.startsWith(c+'/')&&!ids.has(k.slice(c.length+1))){const id=k.slice(c.length+1);delete last[k];wr('d:'+k,()=>DB.collection(c).doc(id).delete())}}}
 async function load(){
-let realBootPct=10,realDataPct=0,realFinished=false,progBusy=false;
- const renderActualProg=(msg)=>{
-  if(progBusy)return;
-  progBusy=true;
-  try{
-   const docWeight=document.readyState==='complete'?45:(document.readyState==='interactive'?25:10);
-   const imgs=Array.from(document.querySelectorAll('#app.th-loading-mode img'));
-   const loadedImgs=imgs.filter(im=>im.complete).length;
-   const imgWeight=imgs.length?Math.round((loadedImgs/imgs.length)*25):25;
-   const computed=realFinished?100:Math.max(realBootPct,Math.min(99,docWeight+imgWeight+Math.round(realDataPct*0.3)));
-   realBootPct=Math.max(realBootPct,computed);
-   const bar=document.getElementById('thProgressFill'),pctEl=document.getElementById('thProgressPct'),sub=document.getElementById('thLoaderStatus');
-   if(bar)bar.style.width=realBootPct+'%';
-   if(pctEl)pctEl.textContent=realBootPct+'%';
-   if(sub&&msg)sub.textContent=msg;
-  }finally{
-   progBusy=false;
-  }
- };
+let lastBootPct=15;
  const setBootProg=(pct,msg)=>{
-  if(typeof pct==='number'&&!Number.isNaN(pct)){
-   if(pct>=100){realFinished=true;realDataPct=100;}
-   else realDataPct=Math.max(realDataPct,Math.min(100,Math.round(pct)));
-  }
-  renderActualProg(msg);
+  const raw=typeof pct==='number'&&!Number.isNaN(pct)?pct:lastBootPct;
+  const p=Math.max(lastBootPct,Math.min(100,Math.round(raw)));
+  lastBootPct=p;
+  const bar=document.getElementById('thProgressFill'),pctEl=document.getElementById('thProgressPct'),sub=document.getElementById('thLoaderStatus');
+  if(bar)bar.style.width=p+'%';
+  if(pctEl)pctEl.textContent=p+'%';
+  if(sub&&msg)sub.textContent=msg;
  };
- const bindActualPageProgress=()=>{
-  renderActualProg('Memuat struktur halaman\u2026');
-  document.addEventListener('readystatechange',()=>{
-   renderActualProg(document.readyState==='complete'?'Aset halaman selesai dimuat\u2026':'Menyiapkan komponen antarmuka\u2026');
-  });
-  window.addEventListener('load',()=>{
-   renderActualProg('Menyinkronkan data aplikasi\u2026');
-  },{once:true});
- };
- bindActualPageProgress();
  window.TalentHubLoader={
   progress:(pct,msg)=>setBootProg(pct,msg),
-  done:(msg)=>{realFinished=true;renderActualProg(msg||'Selesai');}
+  done:(msg)=>setBootProg(100,msg||'Selesai')
  };
  setBootProg(28,'Membaca cache lokal...');
  try{const r=JSON.parse(localStorage.getItem('tf1')||'null');if(r){S.jobs=r.jobs||[];S.cands=r.cands||[];S.ivs=r.ivs||[];S.slots=r.slots||[];S.apps=r.apps||[];S.users=r.users||[];S.resets=r.resets||[];S.cfg=r.cfg||[];S.costs=r.costs||[]}}catch(x){}if(!S.jobs.length&&!PT)seed();render();
