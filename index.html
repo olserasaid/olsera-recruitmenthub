@@ -534,18 +534,25 @@ details>summary{list-style:revert}
   max-width: 92vw;
 }
 
-th-brand-wrap {
+.th-brand-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 2px;
 }
 
 .th-brand-logo {
-  height: 64px;
-  width: auto;
-  max-width: 180px;
+  width: 232px;
+  height: auto;
+  max-width: 90vw;
   object-fit: contain;
   filter: drop-shadow(0 6px 14px rgba(22, 57, 123, 0.12));
+}
+
+@media (max-width: 768px) {
+  .th-brand-logo {
+    width: 196px;
+  }
 }
 
 .th-bento-card {
