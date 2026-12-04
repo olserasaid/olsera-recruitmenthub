@@ -2842,6 +2842,28 @@ if ('serviceWorker' in navigator) {
 }
 
 (function initMobileNav() {
+  if (!document.getElementById('mob-nav-extra')) {
+    const st = document.createElement('style');
+    st.id = 'mob-nav-extra';
+    st.textContent = `
+      #mob-more{position:fixed;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:45;
+        background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:8px;
+        box-shadow:var(--clay-lg);display:none;flex-direction:column;gap:4px;min-width:175px}
+      #mob-more.open{display:flex}
+      #mob-more button{border:0;background:transparent;color:var(--tx);display:flex;align-items:center;gap:10px;
+        padding:9px 12px;border-radius:12px;font:600 12.5px Montserrat,system-ui,sans-serif;cursor:pointer;text-align:left}
+      #mob-more button.on{background:var(--acs);color:var(--ac)}
+      #mob-more button[data-k=logout]{color:var(--er)}
+      @media(min-width:769px){#mob-nav,#mob-more{display:none!important}}
+    `;
+    document.head.appendChild(st);
+  }
+
+  function closeMore() {
+    const m = document.getElementById('mob-more');
+    if (m) m.classList.remove('open');
+  }
+
   function syncMobileNav() {
     const deskNav = document.querySelector('header nav');
     let mobNav = document.getElementById('mob-nav');
@@ -2851,49 +2873,96 @@ if ('serviceWorker' in navigator) {
       mobNav.className = 'mob-nav';
       document.body.appendChild(mobNav);
     }
+    let mobMore = document.getElementById('mob-more');
+    if (!mobMore) {
+      mobMore = document.createElement('div');
+      mobMore.id = 'mob-more';
+      document.body.appendChild(mobMore);
+    }
 
     const isPub = document.body.classList.contains('nosb') || /^#(apply|sched|interview)/i.test(location.hash || '');
-    const allBtns = deskNav
-      ? Array.from(deskNav.querySelectorAll('button[data-k]')).filter(b => b.dataset.k !== 'logout')
-      : [];
-    const picks = allBtns.slice(0, 5);
-    const sig = (isPub || !picks.length)
+    const allBtns = deskNav ? Array.from(deskNav.querySelectorAll('button[data-k]')) : [];
+    const navBtns = allBtns.filter(b => b.dataset.k !== 'logout');
+    const logoutBtn = allBtns.find(b => b.dataset.k === 'logout');
+
+    const hasMore = navBtns.length > 5 || !!logoutBtn;
+    const primary = hasMore ? navBtns.slice(0, 4) : navBtns;
+    const extra = hasMore ? [...navBtns.slice(4), ...(logoutBtn ? [logoutBtn] : [])] : [];
+
+    const sig = (isPub || !primary.length)
       ? 'HIDDEN'
-      : picks.map(b => `${b.dataset.k}:${b.classList.contains('on') ? 1 : 0}`).join('|');
+      : allBtns.map(b => `${b.dataset.k}:${b.classList.contains('on') ? 1 : 0}`).join('|');
 
     if (mobNav.dataset.sig === sig) return;
     mobNav.dataset.sig = sig;
+    closeMore();
 
     if (sig === 'HIDDEN') {
       mobNav.innerHTML = '';
       mobNav.style.display = 'none';
+      mobMore.innerHTML = '';
       return;
     }
 
-    mobNav.style.display = '';
-    mobNav.innerHTML = picks.map((b, idx) => {
-      const svgEl = b.querySelector('svg') ? b.querySelector('svg').cloneNode(true) : null;
-      if (svgEl) {
-        svgEl.setAttribute('style', 'width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round');
-      }
-      const ico = svgEl ? svgEl.outerHTML : '';
-      const lbl = b.querySelector('span') ? b.querySelector('span').textContent.trim() : (b.textContent || '').trim();
-      return `<button type="button" data-idx="${idx}" class="${b.classList.contains('on') ? 'on' : ''}">${ico}<span>${lbl}</span></button>`;
-    }).join('');
+    const cloneIco = (btn) => {
+      const svg = btn.querySelector('svg') ? btn.querySelector('svg').cloneNode(true) : null;
+      if (svg) svg.setAttribute('style', 'width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none');
+      return svg ? svg.outerHTML : '';
+    };
+    const getLbl = (btn) => btn.querySelector('span') ? btn.querySelector('span').textContent.trim() : (btn.textContent || '').trim();
 
-    mobNav.querySelectorAll('button').forEach(mb => {
+    mobNav.style.display = '';
+    const extraActive = extra.some(b => b.classList.contains('on'));
+    mobNav.innerHTML = primary.map((b, idx) =>
+      `<button type="button" data-pidx="${idx}" class="${b.classList.contains('on') ? 'on' : ''}">${cloneIco(b)}<span>${getLbl(b)}</span></button>`
+    ).join('') + (extra.length
+      ? `<button type="button" id="mob-more-btn" class="${extraActive ? 'on' : ''}"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg><span>Lainnya</span></button>`
+      : '');
+
+    mobMore.innerHTML = extra.map((b, idx) =>
+      `<button type="button" data-eidx="${idx}" data-k="${b.dataset.k || ''}" class="${b.classList.contains('on') ? 'on' : ''}">${cloneIco(b)}<span>${getLbl(b)}</span></button>`
+    ).join('');
+
+    mobNav.querySelectorAll('button[data-pidx]').forEach(mb => {
       mb.onclick = () => {
-        const target = picks[Number(mb.dataset.idx)];
-        if (target) target.click();
+        closeMore();
+        const t = primary[Number(mb.dataset.pidx)];
+        if (t) t.click();
+      };
+    });
+
+    const moreBtn = document.getElementById('mob-more-btn');
+    if (moreBtn) {
+      moreBtn.onclick = (e) => {
+        e.stopPropagation();
+        mobMore.classList.toggle('open');
+      };
+    }
+
+    mobMore.querySelectorAll('button[data-eidx]').forEach(mb => {
+      mb.onclick = () => {
+        closeMore();
+        const t = extra[Number(mb.dataset.eidx)];
+        if (t) t.click();
       };
     });
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('click', (e) => {
+    const m = document.getElementById('mob-more');
+    if (m && m.classList.contains('open') && !m.contains(e.target) && e.target.id !== 'mob-more-btn') {
+      closeMore();
+    }
+  });
+
+  const boot = () => {
     syncMobileNav();
     const obs = new MutationObserver(() => syncMobileNav());
     obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  });
+  };
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot);
+  else boot();
   window.addEventListener('hashchange', syncMobileNav);
 })();
 </script>
