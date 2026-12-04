@@ -324,13 +324,27 @@ details>summary{list-style:revert}
   }
   .scard-go{font-size:11px!important;margin-top:auto!important}
   .g4,.g4k{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
-  .g4 .kpi{
-    aspect-ratio:1/0.86;min-height:104px;padding:12px 13px!important;
-    border-radius:16px!important;display:flex!important;flex-direction:column;
-    justify-content:space-between
   }
-  .g4 .kpi small{display:block;font-size:11.5px;line-height:1.3;padding-right:24px}
-  .g4 .kpi div{font-size:24px!important;line-height:1.1}
+.kpi-ic{
+  width:54px;height:54px;border-radius:16px;background:var(--acs);color:var(--ac);
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #0080c526;box-shadow:var(--clay-sm);margin-bottom:10px;flex:none
+}
+.kpi-ic svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kpi-ic.ic-ok{background:#dff3e6;color:#16a34a;border-color:#16a34a2e}
+.kpi-ic.ic-wa{background:#fdf1c9;color:#d97706;border-color:#d977062e}
+.kpi-ic.ic-ai{background:#e6f4fc;color:#0080c5;border-color:#0080c52e}
+.kpi-ic.ic-sc{background:#efe8fd;color:#7c3aed;border-color:#7c3aed2e}
+@media(max-width:768px){
+  .g4 .kpi{
+    aspect-ratio:auto;min-height:146px!important;padding:14px!important;
+    border-radius:16px!important;display:flex!important;flex-direction:column;
+    justify-content:space-between;align-items:flex-start
+  }
+  .g4 .kpi .kpi-ic{width:52px;height:52px;border-radius:15px;margin-bottom:10px}
+  .g4 .kpi .kpi-ic svg{width:28px;height:28px;stroke-width:2.2}
+  .g4 .kpi small{display:block;font-size:12px;line-height:1.3;padding-right:10px;margin-bottom:6px}
+  .g4 .kpi div{font-size:26px!important;line-height:1.1}
   .g4 .kpi::after{width:44px;height:44px;right:-12px;top:-12px}
   .row span:first-child{width:76px!important;font-size:11.5px!important}
 
@@ -3013,6 +3027,32 @@ function labelMobileTables() {
       });
     });
   }
+  function decorateKpiIcons() {
+    const icons = {
+      terjadwal: ['ic-ok', '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9h18M9 14l2 2 4-4"/></svg>'],
+      belum: ['ic-wa', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'],
+      selesai: ['ic-ai', '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15zM5 16l.7 1.6L7.3 18l-1.6.7L5 20.3l-.7-1.6L2.7 18l1.6-.7L5 16z"/></svg>'],
+      skor: ['ic-sc', '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M12 6.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2L12 6.5zM8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"/></svg>'],
+      def: ['ic-ai', '<svg viewBox="0 0 24 24"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg>']
+    };
+    document.querySelectorAll('.kpi').forEach(card => {
+      if (card.dataset.hasIc) return;
+      const lblEl = card.querySelector('small');
+      if (!lblEl) return;
+      card.dataset.hasIc = '1';
+      const txt = (lblEl.textContent || '').toLowerCase();
+      let [cls, svg] = icons.def;
+      if (txt.includes('belum')) [cls, svg] = icons.belum;
+      else if (txt.includes('terjadwal')) [cls, svg] = icons.terjadwal;
+      else if (txt.includes('selesai')) [cls, svg] = icons.selesai;
+      else if (txt.includes('skor') || txt.includes('rata')) [cls, svg] = icons.skor;
+      const badge = document.createElement('span');
+      badge.className = `kpi-ic ${cls}`;
+      badge.innerHTML = svg;
+      card.insertBefore(badge, card.firstChild);
+    });
+  }
+  
   function syncMobileNav() {
     labelMobileTables();
     const deskNav = document.querySelector('header nav');
