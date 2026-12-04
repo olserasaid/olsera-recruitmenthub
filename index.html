@@ -969,15 +969,22 @@ function save(){if(DB){sync();return}try{localStorage.setItem('tf1',JSON.stringi
 function sync(){for(const[c,a]of COLS()){const ids=new Set(a.map(x=>x.id));
  for(const x of a){const j=JSON.stringify(x);if(last[c+'/'+x.id]!==j){last[c+'/'+x.id]=j;wr(c+'/'+x.id,()=>DB.collection(c).doc(x.id).set(x))}}
  for(const k of Object.keys(last))if(k.startsWith(c+'/')&&!ids.has(k.slice(c.length+1))){const id=k.slice(c.length+1);delete last[k];wr('d:'+k,()=>DB.collection(c).doc(id).delete())}}}
-async function load(){try{const r=JSON.parse(localStorage.getItem('tf1')||'null');if(r){S.jobs=r.jobs||[];S.cands=r.cands||[];S.ivs=r.ivs||[];S.slots=r.slots||[];S.apps=r.apps||[];S.users=r.users||[];S.resets=r.resets||[];S.cfg=r.cfg||[];S.costs=r.costs||[]}}catch(x){}if(!S.jobs.length&&!PT)seed();render();
- try{const cl=window.claude,d=cl&&await cl.use('db');if(!d){dbTried=true;UL=true;render();return}const u=await cl.use('user');try{ME=(await u.me()).name||''}catch(x){}
+async function load(){
+ if(window.TalentHubLoader&&typeof window.TalentHubLoader.progress==='function')window.TalentHubLoader.progress(28,'Membaca cache lokal...');
+ try{const r=JSON.parse(localStorage.getItem('tf1')||'null');if(r){S.jobs=r.jobs||[];S.cands=r.cands||[];S.ivs=r.ivs||[];S.slots=r.slots||[];S.apps=r.apps||[];S.users=r.users||[];S.resets=r.resets||[];S.cfg=r.cfg||[];S.costs=r.costs||[]}}catch(x){}if(!S.jobs.length&&!PT)seed();render();
+ try{
+  if(window.TalentHubLoader&&typeof window.TalentHubLoader.progress==='function')window.TalentHubLoader.progress(52,'Menghubungkan ke database...');
+  const cl=window.claude,d=cl&&await cl.use('db');if(!d){dbTried=true;UL=true;render();return}const u=await cl.use('user');try{ME=(await u.me()).name||''}catch(x){}
   DB=d;dbTried=true;S.jobs=[];S.cands=[];S.ivs=[];S.slots=[];S.apps=[];S.hid=[];S.users=[];S.resets=[];S.cfg=[];S.costs=[];
+  if(window.TalentHubLoader&&typeof window.TalentHubLoader.progress==='function')window.TalentHubLoader.progress(76,'Menyinkronkan koleksi data...');
   COLS().filter(([c])=>!PT||['jobs','slots','ivs','cfg'].includes(c)).forEach(([c])=>d.collection(c).onSnapshot(s=>{const rem=s.docs.map(x=>JSON.parse(JSON.stringify(x.data()))),loc=S[c],m=new Map(loc.map(x=>[x.id,x])),old=JSON.stringify(loc);
    const out=rem.filter(x=>!pend['d:'+c+'/'+x.id]).map(x=>pend[c+'/'+x.id]&&m.get(x.id)?m.get(x.id):x);
    loc.forEach(x=>{if(pend[c+'/'+x.id]&&!rem.some(r=>r.id===x.id))out.push(x)});
    S[c]=out;out.forEach(x=>{if(!pend[c+'/'+x.id])last[c+'/'+x.id]=JSON.stringify(x)});if(c==='users')UL=true;if(JSON.stringify(out)!==old||c==='users')render()},()=>{if(c==='users'){UERR=true;UL=true;render()}toast('Database tidak dapat dibaca')}));
   if(!PT)d.collection('apps').onSnapshot(s=>{S.apps=s.docs.flatMap(x=>Object.entries(x.data()).filter(([k])=>k.startsWith('a_')).map(([k,v])=>v));S.vis=s.docs.flatMap(x=>Object.entries(x.data()).filter(([k])=>k.startsWith('v_')).map(([k,v])=>v));render()},()=>{});
-  render()}catch(x){}}
+  render()
+ }catch(x){if(window.TalentHubLoader&&typeof window.TalentHubLoader.done==='function')window.TalentHubLoader.done()}
+}
 function seed(){
  const j1={id:'j1',title:'Frontend Developer',level:'Mid',skills:['React','TypeScript','CSS','REST API'],minExp:3,summary:'Membangun antarmuka web responsif untuk produk SaaS.',text:'Frontend Developer. Minimal 3 tahun pengalaman React, TypeScript, CSS, REST API, testing. S1 Informatika atau setara.'};
  const j2={id:'j2',title:'HR Business Partner',level:'Senior',skills:['Rekrutmen','Employee Relations','Talent Management'],minExp:5,summary:'Mitra strategis HR untuk unit bisnis.',text:'HR Business Partner. Minimal 5 tahun pengalaman HR generalis, rekrutmen, employee relations, talent management, analitik HR.'};
@@ -1701,8 +1708,8 @@ async function rescreen(id){const c=S.cands.find(x=>x.id===id),j=jobOf(c.jobId);
  Object.assign(c,{text:txt,skills:r.skills||c.skills,years:r.years||c.years,score:+r.score||0,bd:r.bd||{},strengths:r.strengths||[],gaps:r.gaps||[],summary:r.summary||'',rec:r.rec||'',recWhy:r.recWhy||''});
  save();toast('Selesai');render();openC(id)}
 
-function render(){if(PT){portalRender();return}if(!authOK()){authRender();return}authHeader(true);$('#ttl').textContent=(TABS.find(t=>t[0]===S.view)||[0,''])[1];$('#who').innerHTML=`${e(AU.name)} \u00b7 ${ROLE[AU.role]||AU.role} <button class="btn sec" onclick="pwModal()">Password</button>`;$('#sync').textContent=DB?'\u25cf Database bersama aktif'+(ME?' \u00b7 '+ME:''):'\u25cb Mode lokal';$('#nav').innerHTML=TABS.filter(t=>t[0]!=='users'||can('users')).map(t=>`<button data-k="${t[0]}" class="${S.view===t[0]?'on':''}" onclick="if('${t[0]}'==='set')S.setTab=null;S.view='${t[0]}';render()"><svg viewBox="0 0 24 24">${IC[t[0]]||''}</svg><span>${t[1]}</span></button>`).join('')+`<button data-k="logout" onclick="logout()"><svg viewBox="0 0 24 24">${IC.logout}</svg><span>Keluar</span></button>`;
- const keep=$('#cj')?.value,ks=document.querySelector('.kan')?.scrollLeft;$('#app').innerHTML={dash,kan,jobs,cands,cal,iv:ivView,rec,db,users:usersView,set:setView}[S.view]();if(keep&&$('#cj'))$('#cj').value=keep;const k2=document.querySelector('.kan');if(k2){if(ks)k2.scrollLeft=ks;syncKt(k2)}}
+function render(){if(PT){portalRender();if(window.TalentHubLoader&&typeof window.TalentHubLoader.done==='function')window.TalentHubLoader.done();return}if(!authOK()){authRender();return}authHeader(true);$('#ttl').textContent=(TABS.find(t=>t[0]===S.view)||[0,''])[1];$('#who').innerHTML=`${e(AU.name)} \u00b7 ${ROLE[AU.role]||AU.role} <button class="btn sec" onclick="pwModal()">Password</button>`;$('#sync').textContent=DB?'\u25cf Database bersama aktif'+(ME?' \u00b7 '+ME:''):'\u25cb Mode lokal';$('#nav').innerHTML=TABS.filter(t=>t[0]!=='users'||can('users')).map(t=>`<button data-k="${t[0]}" class="${S.view===t[0]?'on':''}" onclick="if('${t[0]}'==='set')S.setTab=null;S.view='${t[0]}';render()"><svg viewBox="0 0 24 24">${IC[t[0]]||''}</svg><span>${t[1]}</span></button>`).join('')+`<button data-k="logout" onclick="logout()"><svg viewBox="0 0 24 24">${IC.logout}</svg><span>Keluar</span></button>`;
+ const keep=$('#cj')?.value,ks=document.querySelector('.kan')?.scrollLeft;$('#app').innerHTML={dash,kan,jobs,cands,cal,iv:ivView,rec,db,users:usersView,set:setView}[S.view]();if(keep&&$('#cj'))$('#cj').value=keep;const k2=document.querySelector('.kan');if(k2){if(ks)k2.scrollLeft=ks;syncKt(k2)}if(window.TalentHubLoader&&typeof window.TalentHubLoader.done==='function')window.TalentHubLoader.done()}
 const pad=n=>String(n).padStart(2,'0'),dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,cn=id=>(S.cands.find(c=>c.id===id)||S.apps.find(c=>c.id===id)||{}).name||'?';
 function cal(){const m=S.cm,y=m.getFullYear(),mo=m.getMonth(),off=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),td=dk(new Date()),cells=[];
  const ivCands=S.cands.filter(c=>c.stage==='interview'),ivCandIds=new Set(ivCands.map(c=>c.id));
@@ -2025,19 +2032,21 @@ function authHeader(on){document.body.classList.toggle('nosb',!on)}
 function authOK(){if(!UL)return false;if(!AU){try{const s=JSON.parse(localStorage.getItem('tf_sess')||'null');if(s&&s.exp>Date.now()){const u=S.users.find(x=>x.id===s.uid&&x.active!==false);if(u){AU=u;ME=u.name}}}catch(x){}}
  if(AU){const u=S.users.find(x=>x.id===AU.id);if(!u||u.active===false){AU=null;try{localStorage.removeItem('tf_sess')}catch(x){}}else AU=u}return !!AU}
 function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].join();if(sig===authSig&&$('#app input'))return;authSig=sig;
+ const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;
+ let h='';
  if(!UL){
-  const ov=document.getElementById('th-clay-loader');
-  if(ov){ov.classList.remove('is-hidden');ov.style.display='';ov.style.opacity='';ov.style.pointerEvents='';}
   if(window.TalentHubLoader&&typeof window.TalentHubLoader.progress==='function'){
-   window.TalentHubLoader.progress(65,'Memuat data pengguna...');
+   window.TalentHubLoader.progress(45,'Memeriksa sesi & data pengguna...');
   }
- const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;let h;
+  h='<p class="mu" style="text-align:center">Menghubungkan ke server\u2026</p>';
+ }
  else if(UERR)h='<h3>Akses ditolak</h3><p>Akun Anda belum berstatus Editor sehingga data pengguna tidak dapat dibaca. Hubungi pemilik aplikasi.</p>';
  else if(!S.users.length)h=`<h2>Setup Super Admin</h2><p class="mu">Belum ada akun. Buat akun Super Admin pertama.</p><div class="grid"><input type="text" id="an" placeholder="Nama lengkap"><input type="text" id="au" placeholder="Username"><input type="text" id="ae" placeholder="Email"><input type="password" id="ap" placeholder="Password (min. 8 karakter)"><button class="btn" onclick="setupSA()">Buat Super Admin</button></div>`;
  else if(AV==='forgot')h=`<h2>Lupa Password</h2><p class="mu">Masukkan username atau email. Permintaan dikirim ke Super Admin, yang akan memberi Anda kode reset.</p><div class="grid"><input type="text" id="au" placeholder="Username atau email"><button class="btn" onclick="reqReset()">Kirim Permintaan</button><button class="btn sec" onclick="setAV('reset')">Saya sudah punya kode</button><button class="btn sec" onclick="setAV('login')">Kembali</button></div>`;
  else if(AV==='reset')h=`<h2>Reset Password</h2><div class="grid"><input type="text" id="au" placeholder="Username atau email"><input type="text" id="ac" placeholder="Kode reset (6 digit)"><input type="password" id="ap" placeholder="Password baru (min. 8 karakter)"><input type="password" id="ap2" placeholder="Ulangi password baru"><button class="btn" onclick="doReset()">Atur Password Baru</button><button class="btn sec" onclick="setAV('login')">Kembali</button></div>`;
  else h=`<h2>Masuk</h2><div class="grid"><input type="text" id="au" placeholder="Username atau email"><input type="password" id="ap" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"><button class="btn" onclick="doLogin()">Masuk</button><button class="btn sec" onclick="setAV('forgot')">Lupa password?</button></div>`;
- $('#app').innerHTML=w(h)}
+ $('#app').innerHTML=w(h);
+ if(UL&&window.TalentHubLoader&&typeof window.TalentHubLoader.done==='function'){window.TalentHubLoader.done()}}
 const findU=i=>{i=i.trim().toLowerCase();return S.users.find(x=>x.username.toLowerCase()===i||(x.email||'').toLowerCase()===i)};
 async function doLogin(){const pw=$('#ap').value;let L={};try{L=JSON.parse(localStorage.getItem('tf_lk')||'{}')}catch(x){}
  if(L.until>Date.now())return toast(`Terlalu banyak percobaan. Coba lagi ${Math.ceil((L.until-Date.now())/1000)} detik lagi`,4000);
@@ -3576,32 +3585,28 @@ function labelMobileTables() {
     }
   }, 450);
 
+  function forceCloseOverlay() {
+    clearInterval(stepTimer);
+    hideLoader();
+    setTimeout(() => {
+      const el = document.getElementById("th-clay-loader");
+      if (el) {
+        el.classList.add("is-hidden");
+        el.style.display = "none";
+        el.style.opacity = "0";
+        el.style.pointerEvents = "none";
+      }
+    }, 500);
+  }
+
   window.addEventListener("load", () => {
     clearInterval(stepTimer);
     setProgress(92, "Menyelesaikan tampilan...");
-    setTimeout(hideLoader, 350);
+    setTimeout(forceCloseOverlay, 250);
   }, { once: true });
 
-  setTimeout(() => {
-    clearInterval(stepTimer);
-    hideLoader();
-  }, 6000);
-})();
-(function () {
-  function killStuckSplash() {
-    if (window.TalentHubLoader && typeof window.TalentHubLoader.done === "function") {
-      window.TalentHubLoader.done();
-    }
-    const el = document.getElementById("th-clay-loader");
-    if (el) {
-      el.classList.add("is-hidden");
-      el.style.display = "none";
-      el.style.opacity = "0";
-      el.style.pointerEvents = "none";
-    }
-  }
-  window.addEventListener("load", () => setTimeout(killStuckSplash, 200), { once: true });
-  setTimeout(killStuckSplash, 1500);
+  // Pastikan tampil/masuk halaman dalam maksimal 3 detik agar tidak nyangkut
+  setTimeout(forceCloseOverlay, 3000);
 })();
 </script>
 </body></html>
