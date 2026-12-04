@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.olserasaid.twa",
+        "sha256_cert_fingerprints": ["01:BE:FA:D5:CE:64:18:8E:54:47:EA:C4:43:0F:12:89:6F:28:1D:B2:08:62:50:49:00:75:8B:93:BB:AA:D0:FC"]
+      }
+    }]
