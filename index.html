@@ -452,188 +452,111 @@ details>summary{list-style:revert}
   .mob-nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .mob-nav button.on{color:var(--ac);background:var(--acs)}
 }
-.th-ring {
-  position: absolute;
-  border-radius: 999px;
-  border: 28px solid rgba(255, 255, 255, 0.55);
-  box-shadow:
-    10px 14px 26px rgba(22, 57, 123, 0.06),
-    inset 4px 5px 12px rgba(255, 255, 255, 0.9);
-  pointer-events: none;
+#app.th-loading-mode {
+  position: relative;
+  min-height: calc(100vh - 24px);
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  background: linear-gradient(180deg, #e6f4fc 0%, #d3ecfa 52%, #e4f3fc 100%);
+  box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.85);
 }
 
-.th-ring-tl { width: 240px; height: 240px; top: -70px; left: -80px; }
-.th-ring-tr { width: 260px; height: 260px; top: -60px; right: -90px; }
-.th-ring-bl { width: 280px; height: 280px; bottom: -95px; left: -85px; }
-.th-ring-br { width: 310px; height: 310px; bottom: -105px; right: -85px; }
-
-.th-cloud {
+#app.th-loading-mode .th-ring {
   position: absolute;
-  background: #ffffff;
+  border-radius: 999px;
+  border: 26px solid rgba(255, 255, 255, 0.56);
+  background: rgba(189, 229, 251, 0.22);
+  box-shadow:
+    12px 14px 28px rgba(22, 57, 123, 0.06),
+    inset 4px 5px 12px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app.th-loading-mode .th-ring-tl { width: 220px; height: 220px; top: -64px; left: -72px; }
+#app.th-loading-mode .th-ring-tr { width: 240px; height: 240px; top: -56px; right: -78px; }
+#app.th-loading-mode .th-ring-bl { width: 260px; height: 260px; bottom: -86px; left: -76px; }
+#app.th-loading-mode .th-ring-br { width: 280px; height: 280px; bottom: -92px; right: -74px; }
+
+#app.th-loading-mode .th-cloud {
+  position: absolute;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f8fe 100%);
   border-radius: 999px;
   box-shadow:
-    0 12px 24px rgba(22, 57, 123, 0.08),
-    inset 0 -5px 10px rgba(109, 206, 245, 0.25);
+    0 12px 24px rgba(22, 57, 123, 0.09),
+    inset 0 -5px 10px rgba(109, 206, 245, 0.28),
+    inset 0 3px 6px rgba(255, 255, 255, 0.95);
   pointer-events: none;
+  z-index: 1;
   animation: thCloudFloat 6s ease-in-out infinite;
 }
 
-.th-cloud::before,
-.th-cloud::after {
+#app.th-loading-mode .th-cloud::before,
+#app.th-loading-mode .th-cloud::after {
   content: "";
   position: absolute;
-  background: #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #f4fafe 100%);
   border-radius: 999px;
 }
 
-.th-cloud-1 { width: 110px; height: 34px; top: 22%; left: 18%; }
-.th-cloud-1::before { width: 48px; height: 48px; top: -22px; left: 16px; }
-.th-cloud-1::after { width: 38px; height: 38px; top: -15px; right: 16px; }
+#app.th-loading-mode .th-cloud-1 { width: 106px; height: 32px; top: 18%; left: 14%; }
+#app.th-cloud-1::before { width: 46px; height: 46px; top: -21px; left: 15px; }
+#app.th-cloud-1::after { width: 36px; height: 36px; top: -14px; right: 15px; }
 
-.th-cloud-2 { width: 100px; height: 30px; top: 18%; right: 20%; animation-delay: -2s; }
-.th-cloud-2::before { width: 44px; height: 44px; top: -20px; left: 14px; }
-.th-cloud-2::after { width: 34px; height: 34px; top: -13px; right: 14px; }
+#app.th-loading-mode .th-cloud-2 { width: 96px; height: 28px; top: 15%; right: 16%; animation-delay: -2s; }
+#app.th-loading-mode .th-cloud-2::before { width: 42px; height: 42px; top: -19px; left: 13px; }
+#app.th-loading-mode .th-cloud-2::after { width: 32px; height: 32px; top: -12px; right: 13px; }
 
-.th-cloud-3 { width: 120px; height: 36px; bottom: 22%; right: 19%; animation-delay: -4s; }
-.th-cloud-3::before { width: 52px; height: 52px; top: -24px; left: 18px; }
-.th-cloud-3::after { width: 40px; height: 40px; top: -16px; right: 18px; }
+#app.th-loading-mode .th-cloud-3 { width: 114px; height: 34px; bottom: 18%; right: 15%; animation-delay: -4s; }
+#app.th-loading-mode .th-cloud-3::before { width: 50px; height: 50px; top: -23px; left: 17px; }
+#app.th-loading-mode .th-cloud-3::after { width: 38px; height: 38px; top: -15px; right: 17px; }
 
 @keyframes thCloudFloat {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(-7px); }
 }
 
-.th-stage {
+#app.th-loading-mode .th-stage {
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  max-width: 440px;
+  gap: 14px;
+  max-width: 360px;
   width: 100%;
-  margin: 32px auto;
+  margin: 0 auto;
 }
 
-.th-bento-card {
-  width: 248px;
-  height: 248px;
-  background: linear-gradient(160deg, #ffffff 0%, #f4fafe 100%);
-  border: 3px solid rgba(255, 255, 255, 0.95);
-  border-radius: 28px;
-  box-shadow:
-    0 18px 34px rgba(22, 57, 123, 0.12),
-    inset 0 5px 12px rgba(255, 255, 255, 0.95),
-    inset 0 -6px 14px rgba(0, 128, 197, 0.1);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  overflow: hidden;
-  padding: 10px 12px 0;
-}
-
-.th-char-img {
-  width: 100%;
-  height: 100%;
-  max-height: 220px;
-  object-fit: contain;
-  border-radius: 18px;
-  filter: drop-shadow(0 8px 14px rgba(22, 57, 123, 0.14));
-  animation: thCharBob 2.6s ease-in-out infinite;
-}
-
-@keyframes thCharBob {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
-}
-
-.th-status-card {
-  width: 100%;
-  max-width: 340px;
-  background: linear-gradient(160deg, #ffffff 0%, #f5fafe 100%);
-  border: 2px solid rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
-  padding: 14px 18px 16px;
-  text-align: center;
-  box-shadow:
-    0 14px 28px rgba(22, 57, 123, 0.1),
-    inset 0 4px 10px rgba(255, 255, 255, 0.95);
-}
-
-.th-progress-track {
-  width: 100%;
-  height: 18px;
-  background: #e2eef7;
-  border-radius: 999px;
-  overflow: hidden;
-  box-shadow: inset 0 2px 5px rgba(22, 57, 123, 0.12);
-  margin-bottom: 12px;
-}
-
-.th-progress-fill {
-  height: 100%;
-  width: 0%;
-  min-width: 42px;
-  background: linear-gradient(90deg, #16397b 0%, #0080c5 65%, #3aa7dc 100%);
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.th-progress-pct {
-  font-size: 10px;
-  font-weight: 800;
-  color: #ffffff;
-  line-height: 1;
-}
-
-.th-loader-title {
-  font: 800 16px/1.25 'Montserrat Alternates', Montserrat, sans-serif;
-  color: #16397b;
-  margin: 0 0 6px;
-}
-
-.th-loader-status {
-  font-size: 11px;
-  font-weight: 500;
-  color: #5f7399;
-  min-height: 16px;
-  margin: 0;
-}
-
-.th-brand-wrap {
+#app.th-loading-mode .th-brand-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 2px;
 }
 
-.th-brand-logo {
-  width: 232px;
-  height: auto;
-  max-width: 90vw;
+#app.th-loading-mode .th-brand-logo {
+  height: 54px;
+  width: auto;
+  max-width: 240px;
   object-fit: contain;
   filter: drop-shadow(0 6px 14px rgba(22, 57, 123, 0.12));
 }
 
-@media (max-width: 768px) {
-  .th-brand-logo {
-    width: 196px;
-  }
-}
-
-.th-bento-card {
-  width: 248px;
-  height: 248px;
-  background: linear-gradient(160deg, #ffffff 0%, #f4fafe 100%);
+#app.th-loading-mode .th-bento-card {
+  width: 236px;
+  height: 236px;
+  background: linear-gradient(160deg, #ffffff 0%, #f3f9fe 100%);
   border: 3px solid rgba(255, 255, 255, 0.95);
   border-radius: 28px;
   box-shadow:
     0 18px 34px rgba(22, 57, 123, 0.12),
     inset 0 5px 12px rgba(255, 255, 255, 0.95),
-    inset 0 -6px 14px rgba(0, 128, 197, 0.1);
+    inset 0 -6px 14px rgba(0, 128, 197, 0.11);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -641,10 +564,10 @@ details>summary{list-style:revert}
   padding: 10px 12px 0;
 }
 
-.th-char-img {
+#app.th-loading-mode .th-char-img {
   width: 100%;
   height: 100%;
-  max-height: 220px;
+  max-height: 210px;
   object-fit: contain;
   border-radius: 18px;
   filter: drop-shadow(0 8px 14px rgba(22, 57, 123, 0.14));
@@ -656,11 +579,12 @@ details>summary{list-style:revert}
   50% { transform: translateY(-4px); }
 }
 
-.th-status-card {
-  width: 276px;
+#app.th-loading-mode .th-status-card {
+  width: 100%;
+  max-width: 296px;
   background: linear-gradient(160deg, #ffffff 0%, #f5fafe 100%);
   border: 2px solid rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 14px 18px 16px;
   text-align: center;
   box-shadow:
@@ -668,7 +592,7 @@ details>summary{list-style:revert}
     inset 0 4px 10px rgba(255, 255, 255, 0.95);
 }
 
-.th-progress-track {
+#app.th-loading-mode .th-progress-track {
   width: 100%;
   height: 18px;
   background: #e2eef7;
@@ -678,7 +602,7 @@ details>summary{list-style:revert}
   margin-bottom: 12px;
 }
 
-.th-progress-fill {
+#app.th-loading-mode .th-progress-fill {
   height: 100%;
   width: 0%;
   min-width: 42px;
@@ -690,20 +614,20 @@ details>summary{list-style:revert}
   transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.th-progress-pct {
+#app.th-loading-mode .th-progress-pct {
   font-size: 10px;
   font-weight: 800;
   color: #ffffff;
   line-height: 1;
 }
 
-.th-loader-title {
+#app.th-loading-mode .th-loader-title {
   font: 800 16px/1.25 'Montserrat Alternates', Montserrat, sans-serif;
   color: #16397b;
   margin: 0 0 6px;
 }
 
-.th-loader-status {
+#app.th-loading-mode .th-loader-status {
   font-size: 11px;
   font-weight: 500;
   color: #5f7399;
@@ -1755,7 +1679,7 @@ async function rescreen(id){const c=S.cands.find(x=>x.id===id),j=jobOf(c.jobId);
  save();toast('Selesai');render();openC(id)}
 
 function render(){if(PT){portalRender();if(window.TalentHubLoader&&typeof window.TalentHubLoader.done==='function')window.TalentHubLoader.done();return}if(!authOK()){authRender();return}authHeader(true);$('#ttl').textContent=(TABS.find(t=>t[0]===S.view)||[0,''])[1];$('#who').innerHTML=`${e(AU.name)} \u00b7 ${ROLE[AU.role]||AU.role} <button class="btn sec" onclick="pwModal()">Password</button>`;$('#sync').textContent=DB?'\u25cf Database bersama aktif'+(ME?' \u00b7 '+ME:''):'\u25cb Mode lokal';$('#nav').innerHTML=TABS.filter(t=>t[0]!=='users'||can('users')).map(t=>`<button data-k="${t[0]}" class="${S.view===t[0]?'on':''}" onclick="if('${t[0]}'==='set')S.setTab=null;S.view='${t[0]}';render()"><svg viewBox="0 0 24 24">${IC[t[0]]||''}</svg><span>${t[1]}</span></button>`).join('')+`<button data-k="logout" onclick="logout()"><svg viewBox="0 0 24 24">${IC.logout}</svg><span>Keluar</span></button>`;
- const keep=$('#cj')?.value,ks=document.querySelector('.kan')?.scrollLeft;$('#app').innerHTML={dash,kan,jobs,cands,cal,iv:ivView,rec,db,users:usersView,set:setView}[S.view]();if(keep&&$('#cj'))$('#cj').value=keep;const k2=document.querySelector('.kan');if(k2){if(ks)k2.scrollLeft=ks;syncKt(k2)}if(window.TalentHubLoader&&typeof window.TalentHubLoader.done==='function')window.TalentHubLoader.done()}
+ const keep=$('#cj')?.value,ks=document.querySelector('.kan')?.scrollLeft;const appEl=$('#app');if(appEl)appEl.classList.remove('th-loading-mode');$('#app').innerHTML={dash,kan,jobs,cands,cal,iv:ivView,rec,db,users:usersView,set:setView}[S.view]();if(keep&&$('#cj'))$('#cj').value=keep;const k2=document.querySelector('.kan');if(k2){if(ks)k2.scrollLeft=ks;syncKt(k2)}if(window.TalentHubLoader&&typeof window.TalentHubLoader.done==='function')window.TalentHubLoader.done()}
 const pad=n=>String(n).padStart(2,'0'),dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,cn=id=>(S.cands.find(c=>c.id===id)||S.apps.find(c=>c.id===id)||{}).name||'?';
 function cal(){const m=S.cm,y=m.getFullYear(),mo=m.getMonth(),off=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),td=dk(new Date()),cells=[];
  const ivCands=S.cands.filter(c=>c.stage==='interview'),ivCandIds=new Set(ivCands.map(c=>c.id));
@@ -2080,23 +2004,31 @@ function authOK(){if(!UL)return false;if(!AU){try{const s=JSON.parse(localStorag
 function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].join();if(sig===authSig&&$('#app input'))return;authSig=sig;
  let h='';
  const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;
+ const getBrandSrc=()=>{const el=document.querySelector('.lg');return (el&&el.getAttribute('src'))||(el&&el.src)||'./Recruitment_Hub_Logo_512x512.png';};
  if (!UL) {
-  if (!document.getElementById('thProgressFill')) {
-    $('#app').innerHTML =
-      '<div class="th-stage" style="max-width:440px;margin:32px auto">' +
-        '<div class="th-bento-card">' +
-          '<img src="./hr-character-loader.png" alt="Karakter Olsera TalentHub" class="th-char-img">' +
-        '</div>' +
-        '<div class="th-status-card" style="width:100%;max-width:340px">' +
-          '<div class="th-progress-track">' +
-            '<div class="th-progress-fill" id="thProgressFill" style="width:45%">' +
-              '<span class="th-progress-pct" id="thProgressPct">45%</span>' +
-            '</div>' +
+  const appEl = $('#app');
+  if (appEl) {
+    appEl.classList.add('th-loading-mode');
+    if (!document.getElementById('thProgressFill')) {
+      const brandSrc = getBrandSrc();
+      appEl.innerHTML =
+        '<div class="th-ring th-ring-tl"></div>' +
+        '<div class="th-ring th-ring-tr"></div>' +
+        '<div class="th-ring th-ring-bl"></div>' +
+        '<div class="th-ring th-ring-br"></div>' +
+        '<div class="th-cloud th-cloud-1"></div>' +
+        '<div class="th-cloud th-cloud-2"></div>' +
+        '<div class="th-cloud th-cloud-3"></div>' +
+        '<div class="th-stage">' +
+          '<div class="th-brand-wrap"><img src="' + brandSrc + '" alt="Olsera" class="th-brand-logo"></div>' +
+          '<div class="th-bento-card"><img src="./hr-character-loader.png" alt="Karakter Olsera TalentHub" class="th-char-img"></div>' +
+          '<div class="th-status-card">' +
+            '<div class="th-progress-track"><div class="th-progress-fill" id="thProgressFill" style="width:45%"><span class="th-progress-pct" id="thProgressPct">45%</span></div></div>' +
+            '<h2 class="th-loader-title">Menyiapkan Portal<br>Rekrutmen</h2>' +
+            '<p class="th-loader-status" id="thLoaderStatus">Menghubungkan ke server\u2026</p>' +
           '</div>' +
-          '<h2 class="th-loader-title">Menyiapkan Portal<br>Rekrutmen</h2>' +
-          '<p class="th-loader-status" id="thLoaderStatus">Menghubungkan ke server\u2026</p>' +
-        '</div>' +
-      '</div>';
+        '</div>';
+    }
   }
   return;
 }
@@ -2105,7 +2037,8 @@ function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].
  else if(AV==='forgot')h=`<h2>Lupa Password</h2><p class="mu">Masukkan username atau email. Permintaan dikirim ke Super Admin, yang akan memberi Anda kode reset.</p><div class="grid"><input type="text" id="au" placeholder="Username atau email"><button class="btn" onclick="reqReset()">Kirim Permintaan</button><button class="btn sec" onclick="setAV('reset')">Saya sudah punya kode</button><button class="btn sec" onclick="setAV('login')">Kembali</button></div>`;
  else if(AV==='reset')h=`<h2>Reset Password</h2><div class="grid"><input type="text" id="au" placeholder="Username atau email"><input type="text" id="ac" placeholder="Kode reset (6 digit)"><input type="password" id="ap" placeholder="Password baru (min. 8 karakter)"><input type="password" id="ap2" placeholder="Ulangi password baru"><button class="btn" onclick="doReset()">Atur Password Baru</button><button class="btn sec" onclick="setAV('login')">Kembali</button></div>`;
  else h=`<h2>Masuk</h2><div class="grid"><input type="text" id="au" placeholder="Username atau email"><input type="password" id="ap" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"><button class="btn" onclick="doLogin()">Masuk</button><button class="btn sec" onclick="setAV('forgot')">Lupa password?</button></div>`;
- $('#app').innerHTML=w(h);
+ const appDone=$('#app');
+ if(appDone){appDone.classList.remove('th-loading-mode');appDone.innerHTML=w(h);}
  if(UL&&window.TalentHubLoader&&typeof window.TalentHubLoader.done==='function'){window.TalentHubLoader.done()}}
 const findU=i=>{i=i.trim().toLowerCase();return S.users.find(x=>x.username.toLowerCase()===i||(x.email||'').toLowerCase()===i)};
 async function doLogin(){const pw=$('#ap').value;let L={};try{L=JSON.parse(localStorage.getItem('tf_lk')||'{}')}catch(x){}
