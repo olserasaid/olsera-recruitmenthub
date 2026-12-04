@@ -2031,8 +2031,6 @@ function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].
   if(window.TalentHubLoader&&typeof window.TalentHubLoader.progress==='function'){
    window.TalentHubLoader.progress(65,'Memuat data pengguna...');
   }
-  return;
- }
  const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;let h;
  else if(UERR)h='<h3>Akses ditolak</h3><p>Akun Anda belum berstatus Editor sehingga data pengguna tidak dapat dibaca. Hubungi pemilik aplikasi.</p>';
  else if(!S.users.length)h=`<h2>Setup Super Admin</h2><p class="mu">Belum ada akun. Buat akun Super Admin pertama.</p><div class="grid"><input type="text" id="an" placeholder="Nama lengkap"><input type="text" id="au" placeholder="Username"><input type="text" id="ae" placeholder="Email"><input type="password" id="ap" placeholder="Password (min. 8 karakter)"><button class="btn" onclick="setupSA()">Buat Super Admin</button></div>`;
