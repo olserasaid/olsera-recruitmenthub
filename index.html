@@ -272,18 +272,19 @@ details>summary{list-style:revert}
 /* ===== Mobile-First PWA Layout & Bottom Navigation ===== */
 .mob-nav{display:none}
 @media(max-width:768px){
-  html,body{max-width:100%;overflow-x:hidden}
+  html,body{width:100%;max-width:100%;overflow-x:hidden!important}
   header{display:none!important}
   body:not(.nosb){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
-  body:not(.nosb) #toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  body:not(.nosb) #toast{bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:92vw;text-align:center}
 
-  /* Anti Auto-Zoom saat Input/Dropdown Diketuk */
-  select,input[type=text],input[type=password],input[type=date],input[type=time],input[type=month],input[type=number],textarea{font-size:16px!important}
-  .rmain,.card,.kpi-sec,.mgmt-sec,.eff,.rcard,.pj,.cvx-wrap{min-width:0!important;max-width:100%!important}
+  /* Kunci Lebar & Anti Auto-Zoom */
+  select,input[type=text],input[type=password],input[type=date],input[type=time],input[type=month],input[type=number],textarea{font-size:16px!important;max-width:100%!important}
+  .rmain,.card,.kpi-sec,.mgmt-sec,.eff,.rcard,.pj,.cvx-wrap,.r3c,.ob,.or,.kk,.kcard-t{min-width:0!important;max-width:100%!important}
+  img,svg,canvas,video{max-width:100%}
 
   /* Compact App Bar di Atas */
   #top{
-    margin-left:0!important;padding:10px 14px!important;gap:6px 8px!important;
+    width:100%;max-width:100%;margin-left:0!important;padding:10px 14px!important;gap:6px 8px!important;
     background:var(--card);border-bottom:1px solid var(--bd);
     box-shadow:0 2px 10px #16397b0d;margin-bottom:10px
   }
@@ -292,25 +293,81 @@ details>summary{list-style:revert}
   #top .mu{font-size:11px!important;width:100%;order:3;line-height:1.3}
   #top .btn{padding:5px 10px!important;font-size:11.5px!important;border-radius:10px!important}
 
-  /* Area Konten Utama Lebih Ringkas */
-  main{margin-left:0!important;padding:4px 12px 20px!important}
+  /* Area Konten & Toolbar Filter Full-Width */
+  main{width:100%;max-width:100%;margin-left:0!important;padding:4px 12px 20px!important;overflow-x:hidden}
   main>h2:first-child{display:none}
-  .tb{gap:8px!important;margin-bottom:10px!important}
-  .tb select,.tb input{padding:7px 10px!important;font-size:16px!important}
+  .tb{flex-direction:column!important;align-items:stretch!important;gap:8px!important;margin-bottom:12px!important}
+  .tb>*{width:100%!important;max-width:100%!important;margin-left:0!important}
+  .tb select,.tb input{padding:8px 10px!important;font-size:16px!important}
+  .seg{display:flex!important;flex-wrap:wrap!important;width:100%!important}
+  .seg button{flex:1 1 auto!important;text-align:center!important;padding:6px 8px!important;font-size:11.5px!important}
+
+  /* Dashboard & Grid Kartu */
   .kpi-sec,.mgmt-sec,.eff,.card{padding:14px!important;border-radius:18px!important}
   .kpi-hd{margin-bottom:12px!important}
   .kpi-hd h3{font-size:14px!important}
   .kpi-top-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
   .kcard-t{padding:11px 12px!important;border-radius:14px!important}
   .kcard-t .kval{font-size:18px!important}
-  .kpi-grid,.kpi-sub-grid,.g2,.jgrid,.set-grid{grid-template-columns:1fr!important;gap:10px!important}
-  table{display:block;overflow-x:auto;white-space:nowrap}
+  .kpi-grid,.kpi-sub-grid,.g2,.g4,.g4k,.jgrid,.set-grid,.ecg,.r3{grid-template-columns:1fr!important;gap:10px!important}
+  .row span:first-child{width:76px!important;font-size:11.5px!important}
 
-  /* Kanban Swipe & Bottom Sheet Modal */
-  .kan{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:12px}
-  .kc{min-width:85vw;max-width:85vw;scroll-snap-align:start}
+  /* Tabel Otomatis Berubah Jadi Kartu Vertikal (Tanpa Geser Kanan-Kiri) */
+  table,.eff table{display:block!important;width:100%!important;min-width:0!important;overflow:visible!important;white-space:normal!important}
+  table thead{display:none!important}
+  table tbody,table tr{display:block!important;width:100%!important}
+  table tr{
+    background:var(--card);border:1px solid var(--bd);border-radius:14px;
+    padding:10px 12px;margin-bottom:10px;box-shadow:var(--clay-sm)
+  }
+  table td{
+    display:flex!important;justify-content:space-between;align-items:flex-start;gap:10px;
+    width:100%!important;padding:5px 0!important;border-bottom:1px dashed var(--bd)!important;
+    text-align:right!important;white-space:normal!important;word-break:break-word
+  }
+  table td:last-child{border-bottom:0!important;padding-bottom:0!important}
+  table td::before{
+    content:attr(data-label);font-weight:700;font-size:11px;color:var(--mu);
+    text-align:left;flex:0 0 38%
+  }
+  table td[data-label=""]::before,table td[colspan]::before{display:none!important}
+  table td[colspan]{display:block!important;text-align:center!important}
+
+  /* Kanban Vertikal Tanpa Geser Samping */
+  .kan{display:flex!important;flex-direction:column!important;overflow-x:visible!important;gap:12px!important;padding-bottom:8px!important}
+  .kc{width:100%!important;min-width:0!important;max-width:100%!important;min-height:auto!important;padding:12px!important}
+  .kts{flex-wrap:wrap!important;overflow-x:visible!important;gap:6px!important}
+  .kt{font-size:11.5px!important;padding:5px 11px!important}
+
+  /* Lowongan Cards */
+  .jc{min-height:auto!important;padding:14px!important;gap:10px!important}
+  .jt{height:auto!important;-webkit-line-clamp:unset!important;font-size:15.5px!important}
+  .jco{white-space:normal!important}
+  .jm{height:auto!important}
+  .jm>div{height:auto!important;flex-wrap:wrap!important;white-space:normal!important;gap:4px 10px!important}
+  .jst>div{padding:8px 6px!important}
+  .jst b{font-size:16px!important}
+  .jf{grid-template-columns:1fr!important}
+
+  /* Rekomendasi / AI Match */
+  .rcard{padding:14px!important}
+  .rtop{flex-direction:column!important;gap:12px!important}
+  .rg{width:100%!important;flex-direction:row!important;justify-content:flex-start!important;gap:14px!important;padding-top:0!important}
+  .obh,.orh{flex-wrap:wrap!important;gap:8px!important;padding:12px!important}
+  .rbt{justify-content:stretch!important}
+  .rbt .btn{flex:1 1 auto;text-align:center}
+
+  /* Kalender / Jadwal */
+  .cl2{grid-template-columns:1fr!important}
+  .cg{gap:3px!important}
+  .cd{min-width:0!important;min-height:54px!important;padding:3px!important;font-size:11px!important;border-radius:8px!important}
+  .ev{font-size:9.5px!important;padding:1px 4px!important;border-radius:5px!important}
+
+  /* Bottom Sheet Modal & Interview AI */
   .ov{align-items:flex-end!important;padding:0!important}
-  .md2{width:100%!important;max-width:100%!important;max-height:88vh!important;border-radius:22px 22px 0 0!important;margin:0!important;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))!important}
+  .md2{width:100%!important;max-width:100%!important;max-height:88vh!important;border-radius:22px 22px 0 0!important;margin:0!important;padding:18px 14px calc(20px + env(safe-area-inset-bottom,0px))!important}
+  .ivx-grid,.ivx-cfg,.cvx-kv{grid-template-columns:1fr!important}
+  .ivx-m{max-width:96%!important}
 
   /* Bottom Navigation Bar Horizontal */
   body:not(.nosb) .mob-nav{
@@ -2895,8 +2952,21 @@ if ('serviceWorker' in navigator) {
     const m = document.getElementById('mob-more');
     if (m) m.classList.remove('open');
   }
-
+function labelMobileTables() {
+    document.querySelectorAll('table').forEach(tbl => {
+      const headers = Array.from(tbl.querySelectorAll('thead th')).map(th => (th.textContent || '').trim());
+      if (!headers.length) return;
+      tbl.querySelectorAll('tbody tr').forEach(tr => {
+        Array.from(tr.children).forEach((td, i) => {
+          if (td.tagName === 'TD' && !td.hasAttribute('colspan')) {
+            td.setAttribute('data-label', headers[i] || '');
+          }
+        });
+      });
+    });
+  }
   function syncMobileNav() {
+    labelMobileTables();
     const deskNav = document.querySelector('header nav');
     let mobNav = document.getElementById('mob-nav');
     if (!mobNav) {
