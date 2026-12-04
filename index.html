@@ -312,26 +312,47 @@ details>summary{list-style:revert}
   .kpi-grid,.kpi-sub-grid,.g2,.g4,.g4k,.jgrid,.set-grid,.ecg,.r3{grid-template-columns:1fr!important;gap:10px!important}
   .row span:first-child{width:76px!important;font-size:11.5px!important}
 
-  /* Tabel Otomatis Berubah Jadi Kartu Vertikal (Tanpa Geser Kanan-Kiri) */
+  /* Tabel Otomatis Berubah Jadi Kartu 2-Kolom Proporsional */
   table,.eff table{display:block!important;width:100%!important;min-width:0!important;overflow:visible!important;white-space:normal!important}
-  table thead{display:none!important}
+  table thead,table tr:has(th){display:none!important}
   table tbody,table tr{display:block!important;width:100%!important}
   table tr{
-    background:var(--card);border:1px solid var(--bd);border-radius:14px;
-    padding:10px 12px;margin-bottom:10px;box-shadow:var(--clay-sm)
+    background:var(--card);border:1px solid var(--bd);border-radius:16px;
+    padding:12px 14px;margin-bottom:10px;box-shadow:var(--clay-sm)
   }
   table td{
-    display:flex!important;justify-content:space-between;align-items:flex-start;gap:10px;
-    width:100%!important;padding:5px 0!important;border-bottom:1px dashed var(--bd)!important;
-    text-align:right!important;white-space:normal!important;word-break:break-word
+    display:grid!important;grid-template-columns:minmax(84px,32%) minmax(0,1fr);
+    column-gap:10px;row-gap:3px;align-items:start;
+    width:100%!important;padding:7px 0!important;border-bottom:1px dashed var(--bd)!important;
+    text-align:right!important;white-space:normal!important;
+    word-break:normal!important;overflow-wrap:break-word
   }
   table td:last-child{border-bottom:0!important;padding-bottom:0!important}
   table td::before{
-    content:attr(data-label);font-weight:700;font-size:11px;color:var(--mu);
-    text-align:left;flex:0 0 38%
+    content:attr(data-label);grid-column:1;grid-row:1 / span 4;
+    font-weight:700;font-size:11px;line-height:1.35;color:var(--mu);text-align:left
   }
-  table td[data-label=""]::before,table td[colspan]::before{display:none!important}
+  table td>*{
+    grid-column:2;min-width:0;max-width:100%;justify-self:end;text-align:right;
+    word-break:normal!important;overflow-wrap:break-word
+  }
+  table td[data-label=""],table td:not([data-label]){grid-template-columns:minmax(0,1fr)!important}
+  table td[data-label=""]::before,table td:not([data-label])::before,table td[colspan]::before{display:none!important}
+  table td[data-label=""]>*,table td:not([data-label])>*{grid-column:1!important}
   table td[colspan]{display:block!important;text-align:center!important}
+
+  /* Baris Tombol Aksi Sejajar Mendatar Tanpa Terpotong Per Huruf */
+  table td:has(button),table td:has(.btn){
+    display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+    justify-content:flex-end!important;align-items:center!important;gap:6px!important;
+    padding-top:9px!important
+  }
+  table td:has(button)::before,table td:has(.btn)::before{display:none!important}
+  table td button,table td .btn{
+    width:auto!important;flex:0 0 auto!important;white-space:nowrap!important;
+    word-break:normal!important;padding:6px 11px!important;font-size:12px!important;
+    border-radius:10px!important
+  }
 
   /* Kanban Vertikal Tanpa Geser Samping */
   .kan{display:flex!important;flex-direction:column!important;overflow-x:visible!important;gap:12px!important;padding-bottom:8px!important}
@@ -2954,12 +2975,17 @@ if ('serviceWorker' in navigator) {
   }
 function labelMobileTables() {
     document.querySelectorAll('table').forEach(tbl => {
-      const headers = Array.from(tbl.querySelectorAll('thead th')).map(th => (th.textContent || '').trim());
-      if (!headers.length) return;
-      tbl.querySelectorAll('tbody tr').forEach(tr => {
+      const ths = Array.from(tbl.querySelectorAll('th'));
+      if (!ths.length) return;
+      const headers = ths.map(th => (th.textContent || '').trim());
+      tbl.querySelectorAll('tr').forEach(tr => {
+        if (tr.querySelector('th')) return;
         Array.from(tr.children).forEach((td, i) => {
           if (td.tagName === 'TD' && !td.hasAttribute('colspan')) {
-            td.setAttribute('data-label', headers[i] || '');
+            const lbl = headers[i] || '';
+            if (td.getAttribute('data-label') !== lbl) {
+              td.setAttribute('data-label', lbl);
+            }
           }
         });
       });
