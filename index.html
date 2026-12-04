@@ -2015,14 +2015,14 @@ function authOK(){if(!UL)return false;if(!AU){try{const s=JSON.parse(localStorag
 function authRender(){authHeader(false);const sig=[UL,UERR,S.users.length>0,AV].join();if(sig===authSig&&$('#app input'))return;authSig=sig;
  let h='';
  const w=b=>`<div class="card" style="max-width:420px;margin:40px auto"><div style="text-align:center;margin-bottom:12px"><img src="${$('.lg').src}" style="height:64px"></div>${b}</div>`;
- Const getBrandSrc=()=>{
+ const getBrandSrc=()=>{
   const el=document.querySelector('.lg');
   const raw=(el&&(el.currentSrc||el.getAttribute('src')||el.src))||'';
   if(!raw||raw.indexOf('Recruitment%20Hub%20Logo')>-1||raw.indexOf('Recruitment Hub Logo')>-1){
-    return './Recruitment_Hub_Logo_512x512.png';
+   return './Recruitment_Hub_Logo_512x512.png';
   }
   return raw;
-};
+ };
  if (!UL) {
   const appEl = $('#app');
   if (appEl) {
