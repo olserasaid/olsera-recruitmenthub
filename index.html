@@ -2394,60 +2394,172 @@ async function renderCareerPage(slug) {
 
     const content = el('div', undefined, 'oc-content');
     const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+
+    // Data ini berasal dari respons portal publik, yaitu snapshot terbit.
+    const contentLocales =
+      data.contentLocales &&
+      typeof data.contentLocales === 'object' &&
+      !Array.isArray(data.contentLocales)
+        ? data.contentLocales
+        : {};
+
+    const fallbackMessages = {
+      id: 'Terjemahan belum tersedia. Teks sumber Bahasa Indonesia ditampilkan.',
+      en: 'Translation unavailable. Indonesian source is shown.',
+      'zh-Hans': '暂无翻译，现显示印度尼西亚语原文。',
+      de: 'Keine Übersetzung verfügbar. Der indonesische Ausgangstext wird angezeigt.',
+      ar: 'الترجمة غير متاحة. يُعرض النص الأصلي باللغة الإندونيسية.',
+      es: 'Traducción no disponible. Se muestra el texto original en indonesio.'
+    };
+
     const roles = section('oc-roles', 'Open Roles');
     const heading = el('div', undefined, 'oc-heading');
-    heading.append(roles.title,
-      el('span', jobs.length + (jobs.length === 1 ? ' role' : ' roles'), 'oc-count'));
+
+    heading.append(
+      roles.title,
+      el('span', jobs.length + (jobs.length === 1 ? ' role' : ' roles'), 'oc-count')
+    );
+
     roles.target.append(heading);
 
     let paintJobCards = null;
 
     if (!jobs.length) {
-      roles.target.append(el('p',
-        'There are no open roles on this page right now.', 'oc-panel'));
+      roles.target.append(
+        el('p', 'There are no open roles on this page right now.', 'oc-panel')
+      );
     } else {
       const grid = el('div', undefined, 'oc-grid');
       roles.target.append(grid);
 
       paintJobCards = () => {
         const view = careerDetailUi[careerLanguage][7];
+
         const cards = jobs.map(job => {
           const { fields, lang } = careerJobVersion(job);
           const card = el('article', undefined, 'oc-job');
+
           card.append(careerJobText('h3', fields.title, lang));
 
-          const meta = [fields.location, fields.type].filter(Boolean).join(' · ');
-          if (meta) card.append(careerJobText('p', meta, lang, 'oc-meta'));
+          const meta = [fields.location, fields.type]
+            .filter(Boolean)
+            .join(' · ');
+
+          if (meta) {
+            card.append(careerJobText('p', meta, lang, 'oc-meta'));
+          }
 
           const trigger = button(view, () => openCareerJob(job, trigger));
+
           trigger.setAttribute('aria-haspopup', 'dialog');
           trigger.setAttribute('aria-label', `${view}: ${fields.title}`);
+
           card.append(trigger);
           return card;
         });
+
         grid.replaceChildren(...cards);
       };
     }
 
-    const resources = [];
-    [
-      ['oc-tips', 'Hiring Tips & Tricks', data.tips, 'oc-panel'],
-      ['oc-faq', 'Frequently Asked Questions', data.faq, 'oc-panel oc-faq']
-    ].forEach(([id, title, copy, cls]) => {
-      if (typeof copy !== 'string' || !copy.trim()) return;
-      const resource = section(id, title, cls);
-      resource.target.append(resource.title, el('p', copy, 'oc-copy'));
-      resources.push(resource.target);
-    });
+    // Kedua section selalu disiapkan karena suatu bahasa mungkin memiliki
+    // konten meskipun bahasa lainnya kosong.
+    const tipsSection = section(
+      'oc-tips',
+      'Hiring Tips & Tricks',
+      'oc-panel'
+    );
+
+    const faqSection = section(
+      'oc-faq',
+      'Frequently Asked Questions',
+      'oc-panel oc-faq'
+    );
+
+    const tipsBody = el('div');
+    const faqBody = el('div');
+
+    tipsSection.target.append(tipsSection.title, tipsBody);
+    faqSection.target.append(faqSection.title, faqBody);
 
     content.append(
       button('← Back to welcome', () => showLanding(true), 'oc-pill oc-back'),
-      roles.target, ...resources
+      roles.target,
+      tipsSection.target,
+      faqSection.target
     );
 
-    addCareerScreenLanguage(content, data.title, paintJobCards);
+    function paintResource(resource, body, field) {
+      const selectedLanguage = careerLanguage;
+      const locale = contentLocales[selectedLanguage];
+
+      const source =
+        typeof data[field] === 'string'
+          ? data[field]
+          : '';
+
+      const translated =
+        locale &&
+        typeof locale === 'object' &&
+        typeof locale[field] === 'string'
+          ? locale[field]
+          : '';
+
+      const hasTranslation = Boolean(translated.trim());
+      const useFallback = selectedLanguage !== 'id' && !hasTranslation;
+
+      const copy = selectedLanguage === 'id'
+        ? source
+        : hasTranslation
+          ? translated
+          : source;
+
+      body.replaceChildren();
+
+      // Jika teks terpilih dan sumber Indonesia sama-sama kosong,
+      // section tersebut tidak ditampilkan.
+      const hasCopy = Boolean(copy.trim());
+      resource.target.hidden = !hasCopy;
+      resource.target.style.display = hasCopy ? '' : 'none';
+
+      if (!hasCopy) return;
+
+      if (useFallback) {
+        const note = el(
+          'p',
+          fallbackMessages[selectedLanguage] || fallbackMessages.en,
+          'oc-detail-note'
+        );
+
+        note.lang = selectedLanguage;
+        note.dir = selectedLanguage === 'ar' ? 'rtl' : 'ltr';
+        body.append(note);
+      }
+
+      const text = el('p', copy, 'oc-copy');
+      const textLanguage = useFallback ? 'id' : selectedLanguage;
+
+      text.lang = textLanguage;
+      text.dir = textLanguage === 'ar' ? 'rtl' : 'ltr';
+
+      body.append(text);
+    }
+
+    function paintContentForLanguage() {
+      if (paintJobCards) paintJobCards();
+
+      // Fallback diperiksa secara terpisah untuk Tips dan FAQ.
+      paintResource(tipsSection, tipsBody, 'tips');
+      paintResource(faqSection, faqBody, 'faq');
+    }
+
+    addCareerScreenLanguage(content, data.title, paintContentForLanguage);
+
     page.replaceChildren(content);
-    if (!keepFocus || document.activeElement === document.body) focusSection(roles.target);
+
+    if (!keepFocus || document.activeElement === document.body) {
+      focusSection(roles.target);
+    }
   }
 
   showLanding();
