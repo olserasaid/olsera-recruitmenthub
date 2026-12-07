@@ -4968,22 +4968,46 @@ function cpPaint(panel, selected = '', notice = '') {
 
     function showProposal(proposal) {
       output.replaceChildren();
+
       if (!proposal) {
         output.append(cpNode('p', 'Belum ada usulan AI.', 'mu'));
         return;
       }
 
+      const stale = proposal.basedOnVersion !== rec.version;
+
       [
-        ['Hiring Tips & Tricks', proposal.tips],
-        ['FAQ', proposal.faq]
-      ].forEach(([label, text]) => {
+        ['Hiring Tips & Tricks', proposal.tips, tips, 'Salin Tips ke Draf HR'],
+        ['FAQ', proposal.faq, faq, 'Salin FAQ ke Draf HR']
+      ].forEach(([label, text, field, buttonLabel]) => {
+        if (typeof text !== 'string' || !text.trim()) return;
+
         const copy = cpNode('p', text);
         copy.style.whiteSpace = 'pre-wrap';
         copy.style.overflowWrap = 'anywhere';
-        output.append(cpNode('h3', label), copy);
+
+        const copyButton = cpButton(buttonLabel, () => {
+          if (busy || !aiPanel.isConnected || !cpAllowed() || !CP.key) return;
+
+          const message = [
+            stale ? 'Usulan ini dibuat dari versi draf yang lebih lama.' : '',
+            `Salin usulan AI ke kolom ${label}?`,
+            'Isi kolom saat ini, termasuk edit yang belum disimpan, akan diganti.',
+            'Perubahan baru tersimpan jika kamu klik Save draft.'
+          ].filter(Boolean).join('\n\n');
+
+          if (!window.confirm(message)) return;
+
+          field.value = text;
+          aiStatus.textContent =
+            `${label} disalin ke form. Tinjau isinya, lalu klik Save draft jika sudah sesuai.`;
+          field.focus();
+        });
+
+        output.append(cpNode('h3', label), copy, copyButton);
       });
 
-      if (proposal.basedOnVersion !== rec.version) {
+      if (stale) {
         output.append(cpNode('p',
           'Usulan ini dibuat dari versi draf yang lebih lama.', 'mu'));
       }
