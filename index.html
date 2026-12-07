@@ -1565,14 +1565,6 @@ async function renderCareerPage(slug) {
     ? resource('oc-faq', 'Frequently Asked Questions', data.faq, 'oc-faq')
     : null;
 
-  const top = el('div', undefined, 'oc-top');
-  const nav = el('nav', undefined, 'oc-nav');
-  nav.setAttribute('aria-label', 'On this page');
-  nav.append(jump('Open roles', roles));
-  if (tips) nav.append(jump('Hiring tips', tips));
-  if (faq) nav.append(jump('FAQ', faq));
-  top.append(el('span', 'Olsera Careers', 'oc-brand'), nav);
-
   const hero = el('section', undefined, 'oc-hero');
   const title = el('h1', data.title);
   title.id = 'oc-page-title';
@@ -1581,7 +1573,7 @@ async function renderCareerPage(slug) {
   if (data.intro) hero.append(el('p', data.intro, 'oc-intro'));
   hero.append(jump('Explore open roles ↓', roles));
 
-  page.replaceChildren(top, hero, roles);
+  page.replaceChildren(hero, roles);
   if (tips) page.append(tips);
   if (faq) page.append(faq);
 }
