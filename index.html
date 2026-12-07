@@ -4974,29 +4974,114 @@ function cpPaint(panel, selected = '', notice = '') {
   };
 
   function showPreview() {
-    const p = read();
-    preview.hidden = false;
-    preview.replaceChildren(cpNode('h3', 'Draft preview'),
-      cpNode('p', 'PT. Olsera Indonesia Pratama', 'mu'),
-      cpNode('h2', p.title || 'Untitled portal'));
+    const selectedBefore =
+      preview.querySelector('[data-preview-language]')?.value || 'id';
 
-    if (p.intro) preview.append(cpNode('p', p.intro));
-    preview.append(cpNode('h3', 'Open roles'));
-    const visible = p.jobIds.filter(id => jobLabels.has(id));
-    if (!visible.length) preview.append(cpNode('p', 'No open roles.', 'mu'));
-    else {
-      const list = cpNode('ul');
-      visible.forEach(id => list.append(cpNode('li', jobLabels.get(id))));
-      preview.append(list);
+    preview.hidden = false;
+
+    const heading = cpNode('h3', 'Draft preview');
+    const note = cpNode(
+      'p',
+      'Preview uses the current form, including unsaved edits. It does not change the published portal.',
+      'mu'
+    );
+
+    const languageLabel = cpNode('label', undefined, 'fl');
+    languageLabel.append(cpNode('span', 'Preview language'));
+
+    const languageSelect = cpNode('select');
+    languageSelect.dataset.previewLanguage = 'true';
+    languageSelect.setAttribute('aria-label', 'Preview language');
+
+    [
+      ['id', 'Indonesia — source'],
+      ...languages
+    ].forEach(([code, label]) => {
+      const option = cpNode('option', label);
+      option.value = code;
+      languageSelect.append(option);
+    });
+
+    languageSelect.value = selectedBefore;
+    if (!languageSelect.value) languageSelect.value = 'id';
+
+    languageLabel.append(languageSelect);
+
+    const body = cpNode('div');
+    preview.replaceChildren(heading, note, languageLabel, body);
+
+    function paintPreview() {
+      // Baca ulang agar perpindahan bahasa memakai isi form terbaru.
+      const p = read();
+      const code = languageSelect.value;
+      const locale = code === 'id' ? null : p.contentLocales[code];
+
+      body.replaceChildren(
+        cpNode('p', 'PT. Olsera Indonesia Pratama', 'mu'),
+        cpNode('h2', p.title || 'Untitled portal')
+      );
+
+      if (p.intro) body.append(cpNode('p', p.intro));
+
+      body.append(cpNode('h3', 'Open roles'));
+      const visible = p.jobIds.filter(id => jobLabels.has(id));
+
+      if (!visible.length) {
+        body.append(cpNode('p', 'No open roles.', 'mu'));
+      } else {
+        const list = cpNode('ul');
+        visible.forEach(id => {
+          list.append(cpNode('li', jobLabels.get(id)));
+        });
+        body.append(list);
+      }
+
+      [
+        ['Hiring Tips & Tricks', 'tips'],
+        ['Hiring information / FAQ', 'faq']
+      ].forEach(([label, field]) => {
+        const translated =
+          typeof locale?.[field] === 'string'
+            ? locale[field].trim()
+            : '';
+
+        const source =
+          typeof p[field] === 'string'
+            ? p[field].trim()
+            : '';
+
+        const fallback = code !== 'id' && !translated && !!source;
+        const text = code === 'id' ? source : (translated || source);
+
+        if (!text) return;
+
+        const section = cpNode('section');
+        const sectionHeading = cpNode('h3', label);
+        section.append(sectionHeading);
+
+        if (fallback) {
+          section.append(cpNode(
+            'p',
+            'Translation unavailable. Indonesian source is shown.',
+            'mu'
+          ));
+        }
+
+        const copy = cpNode('p', text);
+        copy.style.whiteSpace = 'pre-wrap';
+        copy.style.overflowWrap = 'anywhere';
+        copy.lang = fallback || code === 'id'
+          ? 'id'
+          : (code === 'zh' ? 'zh-Hans' : code);
+        copy.dir = copy.lang === 'ar' ? 'rtl' : 'ltr';
+
+        section.append(copy);
+        body.append(section);
+      });
     }
 
-    [['Hiring Tips & Tricks', p.tips], ['Hiring information / FAQ', p.faq]]
-      .forEach(([heading, body]) => {
-        if (!body) return;
-        const copy = cpNode('p', body);
-        copy.style.whiteSpace = 'pre-wrap';
-        preview.append(cpNode('h3', heading), copy);
-      });
+    languageSelect.addEventListener('change', paintPreview);
+    paintPreview();
   }
 
   async function savePortal(action) {
