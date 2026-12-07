@@ -1318,8 +1318,23 @@ input:focus, select:focus, textarea:focus {
 }
 
 @container (min-width: 900px) {
+  .ol-careers .oc-landing .oc-landing-copy h1 {
+    max-width: 19ch;
+    font-size: clamp(58px, 6.8cqw, 76px);
+    line-height: 1.03;
+    text-wrap: balance;
+  }
+
+  .ol-careers .oc-landing .oc-intro {
+    max-width: 48ch;
+    font-size: clamp(19px, 2.05cqw, 23px);
+    line-height: 1.45;
+    margin-bottom: 20px;
+  }
+
   .ol-careers .oc-character {
-    transform: scale(1.75);
+    transform: translateX(clamp(58px, 6.5cqw, 78px)) scale(1.75);
+    transform-origin: center bottom;
   }
 }
 
