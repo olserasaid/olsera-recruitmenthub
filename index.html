@@ -2075,48 +2075,48 @@ async function renderCareerPage(slug) {
   }
 
   function localizeCareerScreen(root) {
-    root.lang = careerLanguage;
-    root.dir = careerLanguage === 'ar' ? 'rtl' : 'ltr';
+  root.lang = careerLanguage;
+  root.dir = careerLanguage === 'ar' ? 'rtl' : 'ltr';
 
-    // Hanya terjemahkan UI, bukan teks yang berasal dari lowongan atau HR.
-    const selector = [
-      'h2', '.oc-back', '.oc-retry', '.oc-preview-item strong',
-      '.oc-preview-item small', '.oc-job a', '[role="status"]',
-      '#oc-roles > p.oc-panel', '.oc-count', '.oc-source-note'
-    ].join(',');
+  // Hanya terjemahkan UI, bukan teks yang berasal dari lowongan atau HR.
+  const selector = [
+    'h2', '.oc-back', '.oc-retry', '.oc-preview-item strong',
+    '.oc-preview-item small', '.oc-job a', '[role="status"]',
+    '#oc-roles > p.oc-panel', '.oc-count', '.oc-source-note'
+  ].join(',');
 
-    root.querySelectorAll(selector).forEach(node => {
-      if (!careerUiOriginal.has(node)) {
-        careerUiOriginal.set(node, {
-          text: node.textContent,
-          aria: node.getAttribute('aria-label')
-        });
-      }
-
-      const original = careerUiOriginal.get(node);
-      if (node.classList.contains('oc-count')) {
-        const count = root.querySelectorAll('.oc-job').length;
-        node.textContent = careerText('Open roles: {count}', {
-          count: new Intl.NumberFormat(careerLanguage).format(count)
-        });
-        return;
-      }
-
-      node.textContent = careerText(original.text);
-      if (node.matches('.oc-job a') && original.aria !== null) {
-        const title = node.closest('.oc-job').querySelector('h3').textContent;
-        node.setAttribute('aria-label',
-          careerText('View role: {title} (opens in a new tab)', { title }));
-      }
-    });
-
-    // Arah teks asli mengikuti isinya, termasuk saat UI memakai bahasa Arab.
-    root.querySelectorAll('#oc-tips .oc-copy, #oc-faq .oc-copy')
-      .forEach(node => {
-        node.lang = '';
-        node.dir = 'auto';
+  root.querySelectorAll(selector).forEach(node => {
+    if (!careerUiOriginal.has(node)) {
+      careerUiOriginal.set(node, {
+        text: node.textContent,
+        aria: node.getAttribute('aria-label')
       });
-  }
+    }
+
+    const original = careerUiOriginal.get(node);
+
+    if (node.classList.contains('oc-count')) {
+      const count = root.querySelectorAll('.oc-job').length;
+      node.textContent = careerText('Open roles: {count}', {
+        count: new Intl.NumberFormat(careerLanguage).format(count)
+      });
+      return;
+    }
+
+    node.textContent = careerText(original.text);
+
+    if (node.matches('.oc-job a') && original.aria !== null) {
+      const title = node.closest('.oc-job').querySelector('h3').textContent;
+      node.setAttribute(
+        'aria-label',
+        careerText('View role: {title} (opens in a new tab)', { title })
+      );
+    }
+  });
+
+  // Atribut lang dan dir pada Tips & FAQ diatur oleh paintResource()
+  // sesuai bahasa konten yang benar-benar ditampilkan.
+}
 
   function addCareerScreenLanguage(root, dataTitle = '', onLanguageChange = null) {
     const picker = el('label', undefined, 'oc-language oc-screen-language');
