@@ -4954,7 +4954,7 @@ function cpPaint(panel, selected = '', notice = '') {
     actions.append(link);
   }
 
-  fform.onsubmit = event => event.preventDefault();
+  form.onsubmit = event => event.preventDefault();
   form.append(actions);
   panel.replaceChildren(cpNode('h2', 'Portal Kandidat'), head, status, form, preview);
 
