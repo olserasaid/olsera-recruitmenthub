@@ -867,6 +867,15 @@ input:focus, select:focus, textarea:focus {
   color: #16397b;
 }
 
+iv-kpi-card.kpi {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  text-align: left !important;
+}
+
 /* =========================================================
    3. RESPONSIVE MOBILE ADAPTATION (<= 768px)
    ========================================================= */
@@ -2735,10 +2744,10 @@ function ivView(){
  return `<div class="tb"><h2 style="margin:0">Interview</h2><select onchange="S.ivxf=this.value;render()">${jopts(S.ivxf||'all',1)}</select><span class="mu">Kandidat tahap Interview pada Kanban yang sudah dijadwalkan</span></div>
  ${cf.ivOn?'':`<div class="card" style="margin-bottom:14px;border-color:var(--wa)"><b>Interview AI sedang nonaktif.</b> <span class="mu">${can('users')?'Aktifkan kembali di Pengaturan \u203a Interview AI.':'Hubungi Super Admin untuk mengaktifkannya.'}</span></div>`}
  <div class="grid g4" style="margin-bottom:14px">
-  <div class="card kpi"><small>Terjadwal</small><div>${sched.length}</div></div>
-  <div class="card kpi"><small>Belum dijadwalkan</small><div>${unsch.length}</div></div>
-  <div class="card kpi"><small>Interview AI selesai</small><div>${done.length}</div></div>
-  <div class="card kpi"><small>Rata-rata skor Interview AI</small><div>${done.length?avg.toFixed(0):'-'}</div></div>
+  <div class="card kpi iv-kpi-card"><span class="iv-kpi-icon is-green" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="16" height="16" rx="3"/><path d="M16 2v4M8 2v4M3 9h16"/><circle cx="18" cy="18" r="4.5" fill="#dff4ea" stroke="currentColor"/><path d="M16.3 18l1.2 1.2 2.2-2.4"/></svg></span><small class="iv-kpi-label">Terjadwal</small><div class="iv-kpi-val">${sched.length}</div></div>
+  <div class="card kpi iv-kpi-card"><span class="iv-kpi-icon is-amber" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><small class="iv-kpi-label">Belum dijadwalkan</small><div class="iv-kpi-val">${unsch.length}</div></div>
+  <div class="card kpi iv-kpi-card"><span class="iv-kpi-icon is-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><text x="3" y="16" font-size="11" font-weight="800" fill="currentColor" stroke="none">AI</text><path d="M18.5 4.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg></span><small class="iv-kpi-label">Interview AI selesai</small><div class="iv-kpi-val">${done.length}</div></div>
+  <div class="card kpi iv-kpi-card"><span class="iv-kpi-icon is-purple" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9.5 13.5L8 21l4-2 4 2-1.5-7.5"/></svg></span><small class="iv-kpi-label">Rata-rata skor Interview AI</small><div class="iv-kpi-val">${done.length?avg.toFixed(0):'-'}</div></div>
  </div>
  <div class="card" style="margin-bottom:14px"><div class="tb" style="margin-bottom:10px"><h3 style="margin:0">Jadwal & Interview AI</h3><div class="seg" style="margin-left:auto;flex-wrap:wrap">${segs.map(x=>`<button class="${sf===x[0]?'on':''}" onclick="S.ivxs='${x[0]}';render()">${x[1]}</button>`).join('')}</div></div>
   <div style="overflow-x:auto"><table><tr><th>Kandidat</th><th>Posisi</th><th>Jadwal</th><th>Interview AI</th><th></th></tr>${list.map(tr).join('')||`<tr><td colspan="5" class="mu" style="text-align:center;padding:22px">${sched.length?'Tidak ada data pada filter ini.':'Belum ada kandidat tahap Interview yang dijadwalkan. Jadwalkan melalui menu Jadwal atau tombol di bawah.'}</td></tr>`}</table></div></div>
