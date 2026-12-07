@@ -4842,20 +4842,123 @@ function cpPaint(panel, selected = '', notice = '') {
 
   if (!checks.size) jobsBox.append(cpNode('p', 'No jobs to select.', 'mu'));
   form.append(jobsBox);
-  const tips = cpField(form, 'Hiring Tips & Tricks', 'tips', d.tips, 4000, 4);
-  const faq = cpField(form, 'Hiring information / FAQ', 'faq', d.faq, 4000, 4);
+  // Bahasa Indonesia adalah sumber utama.
+  const tips = cpField(
+    form, 'Hiring Tips & Tricks — Indonesian (source)',
+    'tips', d.tips, 4000, 4
+  );
+
+  const faq = cpField(
+    form, 'Hiring information / FAQ — Indonesian (source)',
+    'faq', d.faq, 4000, 4
+  );
+
+  // Bahasa tambahan hanya disimpan sebagai draf sampai HR menerbitkannya.
+  const localeBox = cpNode('fieldset');
+  localeBox.style.marginTop = '14px';
+
+  localeBox.append(
+    cpNode('legend', 'Tips & FAQ translations'),
+    cpNode(
+      'p',
+      'Review each translation before saving. Indonesian is the source language.',
+      'mu'
+    )
+  );
+
+  const localeFields = {};
+  const existingLocales =
+    d.contentLocales && typeof d.contentLocales === 'object'
+      ? d.contentLocales
+      : {};
+
+  const languages = [
+    ['en', 'English'],
+    ['zh', '中文'],
+    ['de', 'Deutsch'],
+    ['ar', 'العربية'],
+    ['es', 'Español']
+  ];
+
+  languages.forEach(([code, label]) => {
+    const section = cpNode('details');
+    section.style.margin = '10px 0';
+
+    const heading = cpNode('summary', label);
+    heading.style.cursor = 'pointer';
+    section.append(heading);
+
+    const data =
+      existingLocales[code] &&
+      typeof existingLocales[code] === 'object'
+        ? existingLocales[code]
+        : {};
+
+    const localeTips = cpField(
+      section,
+      'Hiring Tips & Tricks — ' + label,
+      'tips_' + code,
+      data.tips || '',
+      4000,
+      4
+    );
+
+    const localeFaq = cpField(
+      section,
+      'Hiring information / FAQ — ' + label,
+      'faq_' + code,
+      data.faq || '',
+      4000,
+      4
+    );
+
+    if (code === 'ar') {
+      localeTips.dir = 'rtl';
+      localeFaq.dir = 'rtl';
+      localeTips.lang = 'ar';
+      localeFaq.lang = 'ar';
+    }
+
+    localeFields[code] = {
+      tips: localeTips,
+      faq: localeFaq
+    };
+
+    localeBox.append(section);
+  });
+
+  form.append(localeBox);
 
   const preview = cpNode('section', undefined, 'card');
   preview.hidden = true;
   preview.style.marginTop = '12px';
 
-  const read = () => ({
-    title: title.value.trim(),
-    intro: intro.value.trim(),
-    tips: tips.value.trim(),
-    faq: faq.value.trim(),
-    jobIds: [...checks].filter(([, box]) => box.checked).map(([id]) => id)
-  });
+  const read = () => {
+    const contentLocales = {};
+
+    languages.forEach(([code]) => {
+      contentLocales[code] = {
+        tips: localeFields[code].tips.value.trim(),
+        faq: localeFields[code].faq.value.trim()
+      };
+    });
+
+    return {
+      title: title.value.trim(),
+      intro: intro.value.trim(),
+
+      // Sumber bahasa Indonesia tetap di kolom lama.
+      tips: tips.value.trim(),
+      faq: faq.value.trim(),
+
+      jobIds: [...checks]
+        .filter(([, box]) => box.checked)
+        .map(([id]) => id),
+
+      // Lima bahasa tambahan untuk ditinjau HR.
+      contentLocales: contentLocales
+    };
+  };
 
   const fingerprint = () => JSON.stringify([slug.value.trim(), read()]);
   const initial = fingerprint();
