@@ -4954,9 +4954,81 @@ function cpPaint(panel, selected = '', notice = '') {
     actions.append(link);
   }
 
-  form.onsubmit = event => event.preventDefault();
+  fform.onsubmit = event => event.preventDefault();
   form.append(actions);
   panel.replaceChildren(cpNode('h2', 'Portal Kandidat'), head, status, form, preview);
+
+  if (rec?.slug === 'tes-draf-ai' && !rec.published) {
+    const aiPanel = cpNode('section', undefined, 'card');
+    aiPanel.style.marginTop = '12px';
+
+    const aiStatus = cpNode('p', '', 'mu');
+    aiStatus.setAttribute('role', 'status');
+    const output = cpNode('div');
+
+    function showProposal(proposal) {
+      output.replaceChildren();
+      if (!proposal) {
+        output.append(cpNode('p', 'Belum ada usulan AI.', 'mu'));
+        return;
+      }
+
+      [
+        ['Hiring Tips & Tricks', proposal.tips],
+        ['FAQ', proposal.faq]
+      ].forEach(([label, text]) => {
+        const copy = cpNode('p', text);
+        copy.style.whiteSpace = 'pre-wrap';
+        copy.style.overflowWrap = 'anywhere';
+        output.append(cpNode('h3', label), copy);
+      });
+
+      if (proposal.basedOnVersion !== rec.version) {
+        output.append(cpNode('p',
+          'Usulan ini dibuat dari versi draf yang lebih lama.', 'mu'));
+      }
+    }
+
+    const generate = cpButton('Buat / Perbarui Draf AI', async () => {
+      if (busy || generate.disabled || !cpAllowed() || !CP.key) return;
+      if (fingerprint() !== initial) {
+        aiStatus.textContent = 'Klik Save draft dulu agar AI memakai pilihan lowongan terbaru.';
+        return;
+      }
+
+      const seq = CP.serial;
+      generate.disabled = true;
+      aiStatus.textContent = 'Sedang membuat usulan AI…';
+
+      try {
+        const proposal = await window.__GAS.run(
+          'hrCareerAiDraft', CP.account, CP.key, rec.slug, rec.version
+        );
+
+        if (seq !== CP.serial || !cpAllowed()) return;
+        const saved = CP.records.find(p => p.slug === rec.slug);
+        if (saved && saved.version === rec.version) saved.aiProposal = proposal;
+        if (!aiPanel.isConnected) return;
+
+        showProposal(proposal);
+        aiStatus.textContent = 'Usulan tersimpan. Draf HR dan versi terbit tidak diubah.';
+      } catch (err) {
+        if (aiPanel.isConnected) {
+          aiStatus.textContent = err.message || 'Usulan gagal dibuat. Coba lagi.';
+        }
+      } finally {
+        generate.disabled = false;
+      }
+    });
+
+    aiPanel.append(
+      cpNode('h3', 'Usulan AI'),
+      cpNode('p', 'Khusus portal uji. Hasilnya untuk ditinjau dan tidak diterbitkan otomatis.', 'mu'),
+      generate, aiStatus, output
+    );
+    showProposal(rec.aiProposal);
+    panel.append(aiPanel);
+  }
 }
 
 const cpRenderOriginal = render;
