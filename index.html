@@ -1569,27 +1569,7 @@ function dashBase(){const cs=vis(),n=cs.length,avg=n?cs.reduce((a,c)=>a+c.score,
   <div class="card"><h3>Kandidat Teratas</h3>${top.map(c=>`<div class="row" style="cursor:pointer" onclick="openC('${c.id}')"><span style="width:auto;flex:1;color:var(--tx)">${e(c.name)}<br><small class="mu">${e(jobOf(c.jobId)?.title||'-')}</small></span>${sc(c.score)}</div>`).join('')||'<p class="mu">Belum ada data.</p>'}</div>
   <div class="card"><h3>Performa per Lowongan <small class="mu" style="font-weight:500">(klik baris untuk filter)</small></h3><table><tr><th>Posisi</th><th>Pelamar</th><th>Rata-rata</th><th>Hired</th></tr>${S.jobs.map(j=>{const a=S.cands.filter(c=>c.jobId===j.id),act=S.jf===j.id;return `<tr class="cl" style="${act?'background:var(--acs);font-weight:700':''}" onclick="S.jf=S.jf==='${j.id}'?'all':'${j.id}';render()"><td>${e(j.title)}${act?' <span class="tag">Aktif</span>':''}</td><td>${a.length}</td><td>${a.length?Math.round(a.reduce((x,c)=>x+c.score,0)/a.length):'-'}</td><td>${a.filter(c=>c.stage==='hired').length}</td></tr>`}).join('')}</table></div>
  </div>`}
-window.syncAutoCosts=function syncAutoCosts(silent=false){
- if(!Array.isArray(S.costs))S.costs=[];
- const c=CFG(),exist=new Set(S.costs.map(x=>x.autoKey).filter(Boolean));
- let added=0;
- const pushAuto=(key,jobId,cat,desc,amount,ts)=>{
-  if(exist.has(key)||amount<=0)return;
-  const at=ts||Date.now();
-  S.costs.push({id:uid(),autoKey:key,jobId:jobId||'',cat,desc,amount:+amount,month:ymToMon(at),at});
-  exist.add(key);added++;
- };
- S.jobs.forEach(j=>{
-  if((j.status||'open')!=='cancel')pushAuto('job_ad_'+j.id,j.id,'Job Portal / Iklan','Biaya publikasi & iklan lowongan: '+j.title,c.costAd||0);
- });
- S.cands.forEach(cd=>{
-  if(['screening','interview','offer','hired'].includes(cd.stage))pushAuto('cand_test_'+cd.id,cd.jobId,'Psikotes / Assessment','Screening & assessment: '+cd.name,c.costTest||0);
-  if(cd.stage==='hired')pushAuto('cand_hire_'+cd.id,cd.jobId,'Operasional Lainnya','Onboarding & administrasi hire: '+cd.name,c.costOnboard||0);
- });
- if(added){save();render()}
- if(!silent)toast(added?`${added} item biaya otomatis berhasil dibuat`:'Semua biaya otomatis sudah sinkron');
- return added;
-};
+
 window.costModal=function costModal(){$('#mod').innerHTML=`<div class="ov" onclick="if(event.target===this)closeM()"><div class="md2" style="max-width:980px">${costPanel(true)}</div></div>`};
 window.costBack=function costBack(){if(S.view==='set'&&S.setTab==='cost'){closeM();render()}else costModal()};
 window.costPanel=function costPanel(inModal){
@@ -1705,7 +1685,7 @@ function moveCard(id,st,r0){const c=S.cands.find(x=>x.id===id);if(!c)return;if(c
  if(hist.length&&!hist[hist.length-1].to)hist[hist.length-1]={...hist[hist.length-1],to:now};
  hist.push({st,from:now});
  const wasOffered=c.wasOffered||c.stage==='offer'||st==='offer'||st==='hired';
- S.cands[S.cands.indexOf(c)]={...c,stage:st,stAt:now,hist,wasOffered,...(st==='hired'?{hiredAt:c.hiredAt||now,nhStatus:c.nhStatus||'active'}:{})};try{save();if(typeof syncAutoCosts==='function')syncAutoCosts(true)}catch(x){}toast(`${c.name} \u2192 ${stN(st)}`);render();
+ S.cands[S.cands.indexOf(c)]={...c,stage:st,stAt:now,hist,wasOffered,...(st==='hired'?{hiredAt:c.hiredAt||now,nhStatus:c.nhStatus||'active'}:{})};try{save()}catch(x){}toast(`${c.name} \u2192 ${stN(st)}`);render();
  const n=document.querySelector(`.kcard[data-id="${id}"]`);if(!n)return;
  n.scrollIntoView({block:'nearest',inline:'nearest'});
  if(r0&&n.animate){const r1=n.getBoundingClientRect();n.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px)`,zIndex:9,boxShadow:'0 12px 30px #0005'},{transform:'none',boxShadow:'none'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'})}
