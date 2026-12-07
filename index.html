@@ -1243,6 +1243,16 @@ input:focus, select:focus, textarea:focus {
   border-radius: 12px;
   background: #e1edff;
 }
+
+/* Tips & Tricks: ungu pastel */
+.ol-careers .oc-preview-item:nth-child(2) {
+  background: #eee6ff;
+}
+
+/* FAQ: hijau mint */
+.ol-careers .oc-preview-item:nth-child(3) {
+  background: #dcf3ee;
+}
 .ol-careers .oc-preview-item small {
   display: block;
   margin-top: 3px;
@@ -1787,25 +1797,20 @@ async function renderCareerPage(slug) {
       roles.target.append(grid);
     }
 
-    const nav = el('nav', undefined, 'oc-nav');
-    nav.setAttribute('aria-label', 'Explore careers');
-    nav.append(button('Open Roles', () => focusSection(roles.target)));
-
     const resources = [];
     [
-      ['oc-tips', 'Hiring Tips & Tricks', 'Tips & Tricks', data.tips, 'oc-panel'],
-      ['oc-faq', 'Frequently Asked Questions', 'FAQ', data.faq, 'oc-panel oc-faq']
-    ].forEach(([id, title, label, copy, cls]) => {
+      ['oc-tips', 'Hiring Tips & Tricks', data.tips, 'oc-panel'],
+      ['oc-faq', 'Frequently Asked Questions', data.faq, 'oc-panel oc-faq']
+    ].forEach(([id, title, copy, cls]) => {
       if (typeof copy !== 'string' || !copy.trim()) return;
       const resource = section(id, title, cls);
       resource.target.append(resource.title, el('p', copy, 'oc-copy'));
-      nav.append(button(label, () => focusSection(resource.target)));
       resources.push(resource.target);
     });
 
     content.append(
       button('← Back to welcome', () => showLanding(true), 'oc-pill oc-back'),
-      nav, roles.target, ...resources
+      roles.target, ...resources
     );
     page.replaceChildren(content);
     if (!keepFocus || document.activeElement === document.body) focusSection(roles.target);
