@@ -3574,6 +3574,312 @@ async function cvxEnd(){
 Object.assign(window,{cal,ivView,ivForm,saveIv,portalRender,cvxPanel,cvxGen,cvxResend,cvxRevoke,cvxNew,cvxCopy,cvxCopyLink,cvxCopyCred,cvxRefresh,cvxLogin,cvxBegin,cvxSend,cvxSkip,cvxMic,cvxTts,cvxTogPw,cvxEndAsk});
 /* ===================== AKHIR UPGRADE LINK AI INTERVIEW ===================== */
 
+/* ---------- Editor Portal Kandidat ---------- */
+const CP = { account: '', key: '', records: [], serial: 0 };
+
+function cpAllowed() {
+  return !PT && authOK() && AU &&
+    AU.active !== false && ['super', 'admin'].includes(AU.role);
+}
+
+function cpClear() {
+  CP.account = '';
+  CP.key = '';
+  CP.records = [];
+  CP.serial++;
+  document.getElementById('cp-editor')?.remove();
+}
+
+function cpNode(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+function cpButton(label, handler, cls = 'btn sec') {
+  const b = cpNode('button', label, cls);
+  b.type = 'button';
+  b.addEventListener('click', handler);
+  return b;
+}
+
+function cpShell() {
+  const overlay = cpNode('div', undefined, 'ov');
+  overlay.id = 'cp-editor';
+  const panel = cpNode('section', undefined, 'md2');
+  panel.style.maxWidth = '950px';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-label', 'Portal Kandidat');
+  overlay.append(panel);
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) cpClear();
+  });
+  overlay.addEventListener('keydown', event => {
+    if (event.key === 'Escape') cpClear();
+  });
+  document.getElementById('mod').replaceChildren(overlay);
+  return panel;
+}
+
+function cpField(form, label, field, value, max, lines) {
+  const wrap = cpNode('label', undefined, 'fl');
+  const input = cpNode(lines ? 'textarea' : 'input');
+  if (lines) input.rows = lines;
+  else input.type = 'text';
+  input.name = field;
+  input.maxLength = max;
+  input.value = value || '';
+  wrap.append(cpNode('span', label), input);
+  form.append(wrap);
+  return input;
+}
+
+async function cpOpen() {
+  if (!cpAllowed()) return;
+  cpClear();
+  const panel = cpShell();
+  const label = cpNode('label', undefined, 'fl');
+  const input = cpNode('input');
+  input.type = 'password';
+  input.maxLength = 64;
+  label.append(cpNode('span', 'Editor access key'), input);
+  const status = cpNode('p', '', 'mu');
+  status.setAttribute('role', 'status');
+  const account = String(AU.username || '').trim().toLowerCase();
+  const form = cpNode('form');
+  const actions = cpNode('div', undefined, 'tb');
+  const submit = cpNode('button', 'Open editor', 'btn');
+  submit.type = 'submit';
+  actions.append(submit, cpButton('Close', cpClear));
+  form.append(label, actions);
+
+  panel.append(cpNode('h2', 'Portal Kandidat'),
+    cpNode('p', 'Editor account: ' + account, 'mu'), form, status);
+  input.focus();
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (!cpAllowed() || submit.disabled) return;
+    const key = input.value.trim();
+    if (!/^[a-f0-9]{64}$/.test(key)) {
+      status.textContent = 'Enter the 64-character editor access key.';
+      return;
+    }
+
+    const seq = CP.serial;
+    input.value = '';
+    submit.disabled = true;
+    status.textContent = 'Checking access…';
+    try {
+      const records = await window.__GAS.run('hrCareerList', account, key);
+      if (seq !== CP.serial || !panel.isConnected || !cpAllowed()) return;
+      CP.account = account;
+      CP.key = key;
+      CP.records = records;
+      cpPaint(panel);
+    } catch (err) {
+      if (panel.isConnected) status.textContent = err.message || 'Could not open the editor.';
+    } finally {
+      submit.disabled = false;
+    }
+  };
+}
+
+function cpPaint(panel, selected = '', notice = '') {
+  if (!panel.isConnected || !cpAllowed() || !CP.key) return;
+
+  const rec = CP.records.find(p => p.slug === selected);
+  const d = rec?.draft || {};
+  const head = cpNode('div', undefined, 'tb');
+  const picker = cpNode('select');
+  picker.setAttribute('aria-label', 'Select a portal');
+  const fresh = cpNode('option', '+ New portal');
+  fresh.value = '';
+  picker.append(fresh);
+
+  CP.records.forEach(p => {
+    const opt = cpNode('option',
+      (p.draft?.title || p.slug) + (p.published ? ' · Published' : ' · Draft'));
+    opt.value = p.slug;
+    picker.append(opt);
+  });
+
+  picker.value = selected;
+  head.append(picker, cpButton('Close', cpClear));
+
+  const status = cpNode('p', notice, 'mu');
+  status.setAttribute('role', 'status');
+  const form = cpNode('form');
+  const title = cpField(form, 'Page title', 'title', d.title, 100);
+  title.required = true;
+  const slug = cpField(form, 'URL slug', 'slug', rec?.slug, 60);
+  slug.required = true;
+  slug.readOnly = !!rec;
+  slug.placeholder = 'karier-olsera';
+  const intro = cpField(form, 'Welcome message', 'intro', d.intro, 600, 2);
+
+  const jobsBox = cpNode('fieldset');
+  jobsBox.append(cpNode('legend', 'Jobs to display'));
+  const savedIds = new Set(Array.isArray(d.jobIds) ? d.jobIds : []);
+  const openJobs = (S.jobs || []).filter(j =>
+    (j.status || 'open') === 'open' && /^[A-Za-z0-9_-]{1,80}$/.test(j.id));
+  const jobLabels = new Map(openJobs.map(j => [j.id, j.title || j.id]));
+  const checks = new Map();
+
+  new Set([...jobLabels.keys(), ...savedIds]).forEach(id => {
+    const label = cpNode('label', undefined, 'fl row2');
+    const box = cpNode('input');
+    box.type = 'checkbox';
+    box.checked = savedIds.has(id);
+    checks.set(id, box);
+    label.append(box, cpNode('span', jobLabels.get(id) ||
+      'Not currently open · ' + id));
+    jobsBox.append(label);
+  });
+
+  if (!checks.size) jobsBox.append(cpNode('p', 'No jobs to select.', 'mu'));
+  form.append(jobsBox);
+  const tips = cpField(form, 'Hiring Tips & Tricks', 'tips', d.tips, 4000, 4);
+  const faq = cpField(form, 'Hiring information / FAQ', 'faq', d.faq, 4000, 4);
+
+  const preview = cpNode('section', undefined, 'card');
+  preview.hidden = true;
+  preview.style.marginTop = '12px';
+
+  const read = () => ({
+    title: title.value.trim(),
+    intro: intro.value.trim(),
+    tips: tips.value.trim(),
+    faq: faq.value.trim(),
+    jobIds: [...checks].filter(([, box]) => box.checked).map(([id]) => id)
+  });
+
+  const fingerprint = () => JSON.stringify([slug.value.trim(), read()]);
+  const initial = fingerprint();
+  let busy = false;
+
+  picker.onchange = () => {
+    if (fingerprint() !== initial &&
+        !window.confirm('Leave this portal without saving your changes?')) {
+      picker.value = selected;
+      return;
+    }
+    cpPaint(panel, picker.value);
+  };
+
+  function showPreview() {
+    const p = read();
+    preview.hidden = false;
+    preview.replaceChildren(cpNode('h3', 'Draft preview'),
+      cpNode('p', 'PT. Olsera Indonesia Pratama', 'mu'),
+      cpNode('h2', p.title || 'Untitled portal'));
+
+    if (p.intro) preview.append(cpNode('p', p.intro));
+    preview.append(cpNode('h3', 'Open roles'));
+    const visible = p.jobIds.filter(id => jobLabels.has(id));
+    if (!visible.length) preview.append(cpNode('p', 'No open roles.', 'mu'));
+    else {
+      const list = cpNode('ul');
+      visible.forEach(id => list.append(cpNode('li', jobLabels.get(id))));
+      preview.append(list);
+    }
+
+    [['Hiring Tips & Tricks', p.tips], ['Hiring information / FAQ', p.faq]]
+      .forEach(([heading, body]) => {
+        if (!body) return;
+        const copy = cpNode('p', body);
+        copy.style.whiteSpace = 'pre-wrap';
+        preview.append(cpNode('h3', heading), copy);
+      });
+  }
+
+  async function savePortal(action) {
+    if (busy || !cpAllowed() || !CP.key) return;
+    const id = slug.value.trim();
+    const payload = action === 'unpublish' ? null : read();
+
+    if (action !== 'unpublish' && !form.reportValidity()) return;
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+      status.textContent = 'Use lowercase letters, numbers, and single hyphens in the slug.';
+      return;
+    }
+    if (action === 'publish' && !window.confirm('Publish this content to the public portal?')) return;
+    if (action === 'unpublish' && !window.confirm(
+      'Unpublish this portal? The saved draft remains. Unsaved edits will not be kept.'
+    )) return;
+
+    busy = true;
+    const seq = CP.serial;
+    const controls = [...form.elements, picker];
+    controls.forEach(x => { x.disabled = true; });
+    status.textContent = 'Saving…';
+
+    try {
+      const result = await window.__GAS.run(
+        'hrCareerSave', CP.account, CP.key, action, id, rec?.version ?? -1, payload
+      );
+      if (seq !== CP.serial || !panel.isConnected || !cpAllowed()) return;
+      CP.records = CP.records.filter(p => p.slug !== result.slug).concat(result);
+      const messages = {
+        draft: 'Draft saved. Public content has not changed.',
+        publish: 'Portal published.',
+        unpublish: 'Portal unpublished. The saved draft is still available.'
+      };
+      cpPaint(panel, result.slug, messages[action]);
+    } catch (err) {
+      if (panel.isConnected) status.textContent = err.message || 'Could not save the portal.';
+    } finally {
+      busy = false;
+      controls.forEach(x => { x.disabled = false; });
+    }
+  }
+
+  const actions = cpNode('div', undefined, 'tb');
+  actions.append(
+    cpButton('Preview draft', showPreview),
+    cpButton('Save draft', () => savePortal('draft')),
+    cpButton('Publish', () => savePortal('publish'), 'btn')
+  );
+
+  if (rec?.published) {
+    actions.append(cpButton('Unpublish', () => savePortal('unpublish'), 'btn dg'));
+    const link = cpNode('a', 'Open published portal', 'btn sec');
+    const base = window.__BASE || 'https://olserasaid.github.io/olsera-talenthub/';
+    link.href = base.split('#')[0] + '#careers-' + encodeURIComponent(rec.slug);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    actions.append(link);
+  }
+
+  form.onsubmit = event => event.preventDefault();
+  form.append(actions);
+  panel.replaceChildren(cpNode('h2', 'Portal Kandidat'), head, status, form, preview);
+}
+
+const cpRenderOriginal = render;
+render = function () {
+  const result = cpRenderOriginal.apply(this, arguments);
+  const nav = document.getElementById('nav');
+  if (!cpAllowed()) {
+    nav?.querySelector('[data-k="career-editor"]')?.remove();
+    if (CP.key || document.getElementById('cp-editor')) cpClear();
+    return result;
+  }
+
+  if (nav && !nav.querySelector('[data-k="career-editor"]')) {
+    const b = cpButton('', cpOpen, '');
+    b.dataset.k = 'career-editor';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="3" y="4" width="18" height="16" rx="2"/>' +
+      '<path d="M3 9h18M7 14h4M7 17h8"/></svg><span>Portal Kandidat</span>';
+    nav.insertBefore(b, nav.querySelector('[data-k="set"]'));
+  }
+  return result;
+};
+window.render = render;
+
 route();addEventListener('hashchange',()=>{route();render()});load();
 };
 
