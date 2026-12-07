@@ -1298,8 +1298,7 @@ input:focus, select:focus, textarea:focus {
   font-size: clamp(38px, 7cqw, 80px);
 }
 
-.ol-careers .oc-character {
-  display: block;
+ display: block;
   width: 100%;
   min-width: 0;
   height: clamp(300px, 45cqw, 470px);
@@ -1307,6 +1306,21 @@ input:focus, select:focus, textarea:focus {
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 14px 16px #081b5066);
+  pointer-events: none;
+}
+
+/* Naikkan skala visual tanpa mengubah grid atau posisi teks. */
+@container (min-width: 641px) {
+  .ol-careers .oc-character {
+    transform: scale(1.45);
+    transform-origin: center bottom;
+  }
+}
+
+@container (min-width: 900px) {
+  .ol-careers .oc-character {
+    transform: scale(1.75);
+  }
 }
 
 /* Jika PNG gagal dimuat, teks kembali memakai lebar banner. */
