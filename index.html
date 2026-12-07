@@ -1273,7 +1273,92 @@ if (!window.google || !window.google.script || !window.google.script.run) {
 }
 </script>
 <script>
+async function renderCareerPage(slug) {
+  document.body.classList.add('nosb');
+  const app = document.getElementById('app');
+  app.classList.remove('th-loading-mode');
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const page = el('div');
+  page.style.cssText = 'max-width:920px;margin:18px auto;display:grid;gap:14px';
+  const status = el('p', 'Loading career page…', 'mu');
+  status.setAttribute('role', 'status');
+  page.append(status);
+  app.replaceChildren(page);
+
+  let data;
+  try {
+    data = await window.__GAS.run('pubGetCareerPortal', slug);
+  } catch (err) {
+    status.textContent = 'The career page could not be loaded. Please try again.';
+    const retry = el('button', 'Try again', 'btn sec');
+    retry.type = 'button';
+    retry.addEventListener('click', () => renderCareerPage(slug));
+    page.append(retry);
+    return;
+  }
+
+  if (!data) {
+    status.textContent = 'This career page is unavailable or no longer published.';
+    return;
+  }
+
+  document.title = data.title + ' | Olsera Talent Hub';
+
+  const hero = el('section', undefined, 'card');
+  hero.append(el('p', 'PT. Olsera Indonesia Pratama', 'mu'), el('h1', data.title));
+  if (data.intro) hero.append(el('p', data.intro));
+  page.replaceChildren(hero);
+
+  const jobs = el('section', undefined, 'card');
+  jobs.append(el('h2', 'Open roles'));
+  if (!data.jobs.length) {
+    jobs.append(el('p', 'There are no open roles on this page right now.', 'mu'));
+  }
+
+  data.jobs.forEach(job => {
+    const row = el('article');
+    row.style.cssText = 'padding:14px 0;border-top:1px solid var(--bd)';
+    row.append(el('h3', job.title));
+    const info = [job.location, job.type].filter(Boolean).join(' · ');
+    if (info) row.append(el('p', info, 'mu'));
+    if (job.summary) row.append(el('p', job.summary));
+
+    const link = el('a', 'View role and apply', 'btn');
+    const base = window.__BASE ||
+      'https://olserasaid.github.io/olsera-talenthub/';
+    link.href = base.split('#')[0] + '#apply-' + encodeURIComponent(job.id);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.style.cssText = 'display:inline-block;text-decoration:none';
+    row.append(link);
+    jobs.append(row);
+  });
+  page.append(jobs);
+
+  [['Hiring Tips & Tricks', data.tips], ['Hiring information / FAQ', data.faq]]
+    .forEach(([heading, body]) => {
+      if (!body) return;
+      const section = el('section', undefined, 'card');
+      const copy = el('p', body);
+      copy.style.whiteSpace = 'pre-wrap';
+      section.append(el('h2', heading), copy);
+      page.append(section);
+    });
+}
+
 window.__START_APP = function () {
+const careerRoute = (window.__HASH || '').match(/^#careers-([a-z0-9]+(?:-[a-z0-9]+)*)$/);
+if (careerRoute) {
+  renderCareerPage(careerRoute[1]);
+  return;
+}
 const $=s=>document.querySelector(s);
 const ST=[['applied','Applied'],['screening','Screening'],['interview','Interview'],['offer','Offer'],['hired','Hired'],['rejected','Rejected']];
 const TABS=[['dash','Dashboard'],['kan','Kanban'],['jobs','Lowongan'],['cands','Kandidat'],['cal','Jadwal'],['iv','Interview'],['rec','Rekomendasi'],['db','Database'],['users','Pengguna'],['set','Pengaturan']];
