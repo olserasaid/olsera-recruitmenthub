@@ -3467,7 +3467,7 @@ async function renderCareerPage(slug) {
           title: careerJobVersion(job).fields?.title || job.title || job.id
         }))
       });
-
+     }
     addCareerScreenLanguage(content, data.title, paintContentForLanguage);
 
     page.replaceChildren(content);
