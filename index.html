@@ -1978,6 +1978,281 @@ if (!window.google || !window.google.script || !window.google.script.run) {
 }
 </script>
 <script>
+function cpRenderBentoSections(container, opts) {
+  function cpNode(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+
+  const {
+    lang = 'id',
+    tipsText = '',
+    tipsFallback = false,
+    faqText = '',
+    faqFallback = false,
+    roleNames = []
+  } = opts || {};
+
+  const i18n = {
+    id: {
+      badge: 'PANDUAN KANDIDAT',
+      tipsTitle: 'Tips & Trik Rekrutmen',
+      tipsSub: 'Panduan umum untuk pelamar',
+      faqTitle: 'Pertanyaan Umum',
+      faqSub: 'Panduan umum — tanya jawab pelamar',
+      fallback: 'Terjemahan belum tersedia. Menampilkan versi sumber Bahasa Indonesia.',
+      roleCardTitle: 'Saran Spesifik Posisi',
+      tipFallbackTitles: [
+        'Pahami Lowongan & Syarat',
+        'Sesuaikan CV & Dampak',
+        'Asesmen & Wawancara',
+        'Tinjau Penawaran & Peran'
+      ]
+    },
+    en: {
+      badge: 'CANDIDATE GUIDE',
+      tipsTitle: 'Hiring Tips & Tricks',
+      tipsSub: 'General guidance for applicants',
+      faqTitle: 'Frequently Asked Questions',
+      faqSub: 'General guidance — applicant Q&A',
+      fallback: 'Translation unavailable. Indonesian source is shown.',
+      roleCardTitle: 'Role-Specific Advice',
+      tipFallbackTitles: [
+        'Read the Role Carefully',
+        'Tailor Your CV & Impact',
+        'Assessment & Interview',
+        'Review Offer & Role Fit'
+      ]
+    },
+    zh: {
+      badge: '候选人指南',
+      tipsTitle: '求职技巧与建议',
+      tipsSub: '给申请人的通用指南',
+      faqTitle: '常见问题解答',
+      faqSub: '通用指南 — 申请人问答',
+      fallback: '暂无翻译，当前显示印尼语原文。',
+      roleCardTitle: '职位专项建议',
+      tipFallbackTitles: ['仔细阅读职位描述', '定制简历与成果', '测评与面试准备', '审阅录用与职位详情']
+    },
+    de: {
+      badge: 'BEWERBERLEITFADEN',
+      tipsTitle: 'Bewerbungstipps & Tricks',
+      tipsSub: 'Allgemeine Hinweise für Bewerber',
+      faqTitle: 'Häufig gestellte Fragen',
+      faqSub: 'Allgemeine Hinweise — Fragen & Antworten',
+      fallback: 'Übersetzung nicht verfügbar. Es wird die indonesische Quelle angezeigt.',
+      roleCardTitle: 'Positionsspezifische Hinweise',
+      tipFallbackTitles: ['Stelle sorgfältig prüfen', 'Lebenslauf anpassen', 'Assessment & Interview', 'Angebot & Rolle prüfen']
+    },
+    ar: {
+      badge: 'دليل المرشحين',
+      tipsTitle: 'نصائح وإرشادات التوظيف',
+      tipsSub: 'إرشادات عامة للمتقدمين',
+      faqTitle: 'الأسئلة الشائعة',
+      faqSub: 'إرشادات عامة — أسئلة وأجوبة المتقدمين',
+      fallback: 'الترجمة غير متاحة. يتم عرض النص الأصلي باللغة الإندونيسية.',
+      roleCardTitle: 'نصائح خاصة بالوظيفة',
+      tipFallbackTitles: ['اقرأ تفاصيل الوظيفة بعناية', 'خصص سيرتك الذاتية', 'التقييم والمقابلة', 'مراجعة العرض الوظيفي']
+    },
+    es: {
+      badge: 'GUÍA DEL CANDIDATO',
+      tipsTitle: 'Consejos y Trucos de Selección',
+      tipsSub: 'Guía general para postulantes',
+      faqTitle: 'Preguntas Frecuentes',
+      faqSub: 'Guía general — preguntas y respuestas',
+      fallback: 'Traducción no disponible. Se muestra la versión original en indonesio.',
+      roleCardTitle: 'Consejos por Puesto',
+      tipFallbackTitles: ['Lee la vacante con detalle', 'Adapta tu CV y logros', 'Evaluación y entrevista', 'Revisa la oferta y el rol']
+    }
+  };
+
+  const t = i18n[lang] || i18n.en;
+  const icons = [
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12l2 2 4-4"/></svg>',
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>'
+  ];
+
+  function parseTipsInto4Cards(raw) {
+    const clean = String(raw || '').trim();
+    if (!clean) return [];
+
+    const roleSplit = clean.split(/\n\s*(?=(?:Saran berdasarkan informasi lowongan|Role-specific|Suggestions based on|Empfehlungen|نصائح|Sugerencias)[^\n]*:)/i);
+    const mainBlock = roleSplit[0] || '';
+    const roleBlock = roleSplit.slice(1).join('\n').trim();
+
+    const numbered = mainBlock
+      .split(/\n(?=\d+[\.\)]\s+)/)
+      .map(s => s.replace(/^\d+[\.\)]\s+/, '').trim())
+      .filter(Boolean);
+
+    let items = numbered.length >= 2
+      ? numbered
+      : mainBlock.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
+
+    const cards = [];
+    for (let i = 0; i < 3; i++) {
+      if (!items[i]) break;
+      const colonIdx = items[i].indexOf(':');
+      if (colonIdx > 3 && colonIdx < 55) {
+        cards.push({
+          title: items[i].slice(0, colonIdx).trim(),
+          body: items[i].slice(colonIdx + 1).trim()
+        });
+      } else {
+        cards.push({
+          title: t.tipFallbackTitles[i],
+          body: items[i]
+        });
+      }
+    }
+
+    const remainder = items.slice(3);
+    const combined4 = [...remainder, roleBlock].filter(Boolean).join('\n\n');
+    if (combined4 || cards.length >= 3) {
+      let title4 = t.tipFallbackTitles[3];
+      let body4 = combined4;
+      if (roleBlock) {
+        title4 = t.roleCardTitle;
+        body4 = combined4.replace(/^[^\n:]+:\s*\n?/, '').trim();
+      } else if (remainder.length === 1) {
+        const cIdx = remainder[0].indexOf(':');
+        if (cIdx > 3 && cIdx < 55) {
+          title4 = remainder[0].slice(0, cIdx).trim();
+          body4 = remainder[0].slice(cIdx + 1).trim();
+        }
+      }
+      if (body4) {
+        cards.push({ title: title4, body: body4, isRoleCard: true });
+      }
+    }
+    return cards.slice(0, 4);
+  }
+
+  function parseFaqInto4Cards(raw) {
+    const clean = String(raw || '').trim();
+    if (!clean) return [];
+
+    const blocks = clean
+      .split(/\n(?=(?:T|Q|P|F|问|س)\s*[:：]\s*)/i)
+      .map(b => b.trim())
+      .filter(Boolean);
+
+    const parsed = [];
+    blocks.forEach(block => {
+      const m = block.match(/^(?:T|Q|P|F|问|س)\s*[:：]\s*([^\n]+)\n+(?:J|A|R|答|ج)\s*[:：]\s*([\s\S]+)$/i);
+      if (m) {
+        parsed.push({ q: m[1].trim(), a: m[2].trim() });
+      }
+    });
+
+    if (parsed.length) return parsed.slice(0, 4);
+
+    return clean
+      .split(/\n{2,}/)
+      .map((chunk, idx) => {
+        const lines = chunk.split('\n').map(l => l.trim()).filter(Boolean);
+        return {
+          q: lines.length > 1 ? lines[0] : `${t.faqTitle} #${idx + 1}`,
+          a: lines.length > 1 ? lines.slice(1).join('\n') : lines[0]
+        };
+      })
+      .slice(0, 4);
+  }
+
+  const tipCards = parseTipsInto4Cards(tipsText);
+  if (tipCards.length) {
+    const sec = cpNode('section', undefined, 'cb-section');
+    const effLang = tipsFallback || lang === 'id' ? 'id' : (lang === 'zh' ? 'zh-Hans' : lang);
+    sec.lang = effLang;
+    sec.dir = effLang === 'ar' ? 'rtl' : 'ltr';
+
+    sec.append(
+      cpNode('span', t.badge, 'cb-eyebrow'),
+      cpNode('h3', t.tipsTitle, 'cb-heading'),
+      cpNode('p', t.tipsSub, 'cb-subtitle')
+    );
+
+    if (tipsFallback) {
+      sec.append(cpNode('p', t.fallback, 'cb-fallback-note'));
+    }
+
+    const grid = cpNode('div', undefined, 'cb-tips-grid');
+    tipCards.forEach((item, idx) => {
+      const card = cpNode('article', undefined, `cb-tip-card cb-tip-card--${idx + 1}`);
+      const top = cpNode('div', undefined, 'cb-tip-top');
+      top.append(cpNode('span', `0${idx + 1}`, 'cb-num-pill'));
+
+      const iconWrap = cpNode('span', undefined, 'cb-icon-box');
+      iconWrap.innerHTML = icons[idx] || icons[0];
+      top.append(iconWrap);
+
+      card.append(top, cpNode('h4', item.title, 'cb-card-title'));
+
+      if (item.isRoleCard && Array.isArray(roleNames) && roleNames.length) {
+        const pills = cpNode('div', undefined, 'cb-role-pills');
+        roleNames.slice(0, 4).forEach(rName => {
+          pills.append(cpNode('span', rName, 'cb-role-pill'));
+        });
+        card.append(pills);
+      }
+
+      card.append(cpNode('p', item.body, 'cb-card-body'));
+      grid.append(card);
+    });
+
+    sec.append(grid);
+    container.append(sec);
+  }
+
+  const faqCards = parseFaqInto4Cards(faqText);
+  if (faqCards.length) {
+    const sec = cpNode('section', undefined, 'cb-section');
+    const effLang = faqFallback || lang === 'id' ? 'id' : (lang === 'zh' ? 'zh-Hans' : lang);
+    sec.lang = effLang;
+    sec.dir = effLang === 'ar' ? 'rtl' : 'ltr';
+
+    sec.append(
+      cpNode('h3', t.faqTitle, 'cb-heading'),
+      cpNode('p', t.faqSub, 'cb-subtitle')
+    );
+
+    if (faqFallback) {
+      sec.append(cpNode('p', t.fallback, 'cb-fallback-note'));
+    }
+
+    const grid = cpNode('div', undefined, 'cb-faq-grid');
+    faqCards.forEach(item => {
+      const card = cpNode('article', undefined, 'cb-faq-card');
+      card.dataset.open = 'true';
+
+      const head = cpNode('div', undefined, 'cb-faq-head');
+      const qEl = cpNode('h4', item.q, 'cb-faq-q');
+      const btn = cpNode('button', '+', 'cb-faq-btn');
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', 'true');
+      btn.setAttribute('aria-label', 'Toggle answer');
+
+      head.addEventListener('click', () => {
+        const next = card.dataset.open !== 'true';
+        card.dataset.open = next ? 'true' : 'false';
+        btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+      });
+
+      head.append(qEl, btn);
+      const ans = cpNode('p', item.a, 'cb-faq-a');
+      card.append(head, ans);
+      grid.append(card);
+    });
+
+    sec.append(grid);
+    container.append(sec);
+  }
+}
+  
 async function renderCareerPage(slug) {
   document.body.classList.add('nosb');
   const app = document.getElementById('app');
@@ -5067,281 +5342,6 @@ async function cpOpen() {
       submit.disabled = false;
     }
   };
-}
-
-function cpRenderBentoSections(container, opts) {
-  const {
-    lang = 'id',
-    tipsText = '',
-    tipsFallback = false,
-    faqText = '',
-    faqFallback = false,
-    roleNames = []
-  } = opts || {};
-
-  const i18n = {
-    id: {
-      badge: 'PANDUAN KANDIDAT',
-      tipsTitle: 'Tips & Trik Rekrutmen',
-      tipsSub: 'Panduan umum untuk pelamar',
-      faqTitle: 'Pertanyaan Umum',
-      faqSub: 'Panduan umum — tanya jawab pelamar',
-      fallback: 'Terjemahan belum tersedia. Menampilkan versi sumber Bahasa Indonesia.',
-      roleCardTitle: 'Saran Spesifik Posisi',
-      tipFallbackTitles: [
-        'Pahami Lowongan & Syarat',
-        'Sesuaikan CV & Dampak',
-        'Asesmen & Wawancara',
-        'Tinjau Penawaran & Peran'
-      ]
-    },
-    en: {
-      badge: 'CANDIDATE GUIDE',
-      tipsTitle: 'Hiring Tips & Tricks',
-      tipsSub: 'General guidance for applicants',
-      faqTitle: 'Frequently Asked Questions',
-      faqSub: 'General guidance — applicant Q&A',
-      fallback: 'Translation unavailable. Indonesian source is shown.',
-      roleCardTitle: 'Role-Specific Advice',
-      tipFallbackTitles: [
-        'Read the Role Carefully',
-        'Tailor Your CV & Impact',
-        'Assessment & Interview',
-        'Review Offer & Role Fit'
-      ]
-    },
-    zh: {
-      badge: '候选人指南',
-      tipsTitle: '求职技巧与建议',
-      tipsSub: '给申请人的通用指南',
-      faqTitle: '常见问题解答',
-      faqSub: '通用指南 — 申请人问答',
-      fallback: '暂无翻译，当前显示印尼语原文。',
-      roleCardTitle: '职位专项建议',
-      tipFallbackTitles: ['仔细阅读职位描述', '定制简历与成果', '测评与面试准备', '审阅录用与职位详情']
-    },
-    de: {
-      badge: 'BEWERBERLEITFADEN',
-      tipsTitle: 'Bewerbungstipps & Tricks',
-      tipsSub: 'Allgemeine Hinweise für Bewerber',
-      faqTitle: 'Häufig gestellte Fragen',
-      faqSub: 'Allgemeine Hinweise — Fragen & Antworten',
-      fallback: 'Übersetzung nicht verfügbar. Es wird die indonesische Quelle angezeigt.',
-      roleCardTitle: 'Positionsspezifische Hinweise',
-      tipFallbackTitles: ['Stelle sorgfältig prüfen', 'Lebenslauf anpassen', 'Assessment & Interview', 'Angebot & Rolle prüfen']
-    },
-    ar: {
-      badge: 'دليل المرشحين',
-      tipsTitle: 'نصائح وإرشادات التوظيف',
-      tipsSub: 'إرشادات عامة للمتقدمين',
-      faqTitle: 'الأسئلة الشائعة',
-      faqSub: 'إرشادات عامة — أسئلة وأجوبة المتقدمين',
-      fallback: 'الترجمة غير متوفرة. يتم عرض النص الأصلي باللغة الإندونيسية.',
-      roleCardTitle: 'نصائح خاصة بالوظيفة',
-      tipFallbackTitles: ['اقرأ تفاصيل الوظيفة بعناية', 'خصص سيرتك الذاتية', 'التقييم والمقابلة', 'مراجعة العرض الوظيفي']
-    },
-    es: {
-      badge: 'GUÍA DEL CANDIDATO',
-      tipsTitle: 'Consejos y Trucos de Selección',
-      tipsSub: 'Guía general para postulantes',
-      faqTitle: 'Preguntas Frecuentes',
-      faqSub: 'Guía general — preguntas y respuestas',
-      fallback: 'Traducción no disponible. Se muestra la versión original en indonesio.',
-      roleCardTitle: 'Consejos por Puesto',
-      tipFallbackTitles: ['Lee la vacante con detalle', 'Adapta tu CV y logros', 'Evaluación y entrevista', 'Revisa la oferta y el rol']
-    }
-  };
-
-  const t = i18n[lang] || i18n.en;
-  const icons = [
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12l2 2 4-4"/></svg>',
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>'
-  ];
-
-  function parseTipsInto4Cards(raw) {
-    const clean = String(raw || '').trim();
-    if (!clean) return [];
-
-    // Pisahkan bagian saran khusus lowongan jika ada
-    const roleSplit = clean.split(/\n\s*(?=(?:Saran berdasarkan informasi lowongan|Role-specific|Suggestions based on|Empfehlungen|نصائح|Sugerencias)[^\n]*:)/i);
-    const mainBlock = roleSplit[0] || '';
-    const roleBlock = roleSplit.slice(1).join('\n').trim();
-
-    // Pecah poin bernomor (1., 2., 3., 4., 5.)
-    const numbered = mainBlock
-      .split(/\n(?=\d+[\.\)]\s+)/)
-      .map(s => s.replace(/^\d+[\.\)]\s+/, '').trim())
-      .filter(Boolean);
-
-    let items = numbered.length >= 2
-      ? numbered
-      : mainBlock.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
-
-    const cards = [];
-    for (let i = 0; i < 3; i++) {
-      if (!items[i]) break;
-      const colonIdx = items[i].indexOf(':');
-      if (colonIdx > 3 && colonIdx < 55) {
-        cards.push({
-          title: items[i].slice(0, colonIdx).trim(),
-          body: items[i].slice(colonIdx + 1).trim()
-        });
-      } else {
-        cards.push({
-          title: t.tipFallbackTitles[i],
-          body: items[i]
-        });
-      }
-    }
-
-    // Kartu ke-4 menggabungkan sisa poin + saran spesifik posisi
-    const remainder = items.slice(3);
-    const combined4 = [...remainder, roleBlock].filter(Boolean).join('\n\n');
-    if (combined4 || cards.length >= 3) {
-      let title4 = t.tipFallbackTitles[3];
-      let body4 = combined4;
-      if (roleBlock) {
-        title4 = t.roleCardTitle;
-        body4 = combined4.replace(/^[^\n:]+:\s*\n?/, '').trim();
-      } else if (remainder.length === 1) {
-        const cIdx = remainder[0].indexOf(':');
-        if (cIdx > 3 && cIdx < 55) {
-          title4 = remainder[0].slice(0, cIdx).trim();
-          body4 = remainder[0].slice(cIdx + 1).trim();
-        }
-      }
-      if (body4) {
-        cards.push({ title: title4, body: body4, isRoleCard: true });
-      }
-    }
-    return cards.slice(0, 4);
-  }
-
-  function parseFaqInto4Cards(raw) {
-    const clean = String(raw || '').trim();
-    if (!clean) return [];
-
-    // Pecah berdasarkan awalan pertanyaan T:, Q:, س:, P:, F:
-    const blocks = clean
-      .split(/\n(?=(?:T|Q|P|F|问|س)\s*[:：]\s*)/i)
-      .map(b => b.trim())
-      .filter(Boolean);
-
-    const parsed = [];
-    blocks.forEach(block => {
-      const m = block.match(/^(?:T|Q|P|F|问|س)\s*[:：]\s*([^\n]+)\n+(?:J|A|R|答|ج)\s*[:：]\s*([\s\S]+)$/i);
-      if (m) {
-        parsed.push({ q: m[1].trim(), a: m[2].trim() });
-      }
-    });
-
-    if (parsed.length) return parsed.slice(0, 4);
-
-    // Fallback jika format bebas tanpa T:/J:
-    return clean
-      .split(/\n{2,}/)
-      .map((chunk, idx) => {
-        const lines = chunk.split('\n').map(l => l.trim()).filter(Boolean);
-        return {
-          q: lines.length > 1 ? lines[0] : `${t.faqTitle} #${idx + 1}`,
-          a: lines.length > 1 ? lines.slice(1).join('\n') : lines[0]
-        };
-      })
-      .slice(0, 4);
-  }
-
-  // 1. Render Section Tips & Trik Rekrutmen
-  const tipCards = parseTipsInto4Cards(tipsText);
-  if (tipCards.length) {
-    const sec = cpNode('section', undefined, 'cb-section');
-    const effLang = tipsFallback || lang === 'id' ? 'id' : (lang === 'zh' ? 'zh-Hans' : lang);
-    sec.lang = effLang;
-    sec.dir = effLang === 'ar' ? 'rtl' : 'ltr';
-
-    sec.append(
-      cpNode('span', t.badge, 'cb-eyebrow'),
-      cpNode('h3', t.tipsTitle, 'cb-heading'),
-      cpNode('p', t.tipsSub, 'cb-subtitle')
-    );
-
-    if (tipsFallback) {
-      sec.append(cpNode('p', t.fallback, 'cb-fallback-note'));
-    }
-
-    const grid = cpNode('div', undefined, 'cb-tips-grid');
-    tipCards.forEach((item, idx) => {
-      const card = cpNode('article', undefined, `cb-tip-card cb-tip-card--${idx + 1}`);
-      const top = cpNode('div', undefined, 'cb-tip-top');
-      top.append(cpNode('span', `0${idx + 1}`, 'cb-num-pill'));
-
-      const iconWrap = cpNode('span', undefined, 'cb-icon-box');
-      iconWrap.innerHTML = icons[idx] || icons[0];
-      top.append(iconWrap);
-
-      card.append(top, cpNode('h4', item.title, 'cb-card-title'));
-
-      if (item.isRoleCard && Array.isArray(roleNames) && roleNames.length) {
-        const pills = cpNode('div', undefined, 'cb-role-pills');
-        roleNames.slice(0, 4).forEach(rName => {
-          pills.append(cpNode('span', rName, 'cb-role-pill'));
-        });
-        card.append(pills);
-      }
-
-      card.append(cpNode('p', item.body, 'cb-card-body'));
-      grid.append(card);
-    });
-
-    sec.append(grid);
-    container.append(sec);
-  }
-
-  // 2. Render Section Pertanyaan Umum (FAQ)
-  const faqCards = parseFaqInto4Cards(faqText);
-  if (faqCards.length) {
-    const sec = cpNode('section', undefined, 'cb-section');
-    const effLang = faqFallback || lang === 'id' ? 'id' : (lang === 'zh' ? 'zh-Hans' : lang);
-    sec.lang = effLang;
-    sec.dir = effLang === 'ar' ? 'rtl' : 'ltr';
-
-    sec.append(
-      cpNode('h3', t.faqTitle, 'cb-heading'),
-      cpNode('p', t.faqSub, 'cb-subtitle')
-    );
-
-    if (faqFallback) {
-      sec.append(cpNode('p', t.fallback, 'cb-fallback-note'));
-    }
-
-    const grid = cpNode('div', undefined, 'cb-faq-grid');
-    faqCards.forEach(item => {
-      const card = cpNode('article', undefined, 'cb-faq-card');
-      card.dataset.open = 'true';
-
-      const head = cpNode('div', undefined, 'cb-faq-head');
-      const qEl = cpNode('h4', item.q, 'cb-faq-q');
-      const btn = cpNode('button', '+', 'cb-faq-btn');
-      btn.type = 'button';
-      btn.setAttribute('aria-expanded', 'true');
-      btn.setAttribute('aria-label', 'Toggle answer');
-
-      head.addEventListener('click', () => {
-        const next = card.dataset.open !== 'true';
-        card.dataset.open = next ? 'true' : 'false';
-        btn.setAttribute('aria-expanded', next ? 'true' : 'false');
-      });
-
-      head.append(qEl, btn);
-      const ans = cpNode('p', item.a, 'cb-faq-a');
-      card.append(head, ans);
-      grid.append(card);
-    });
-
-    sec.append(grid);
-    container.append(sec);
-  }
 }
   
 function cpPaint(panel, selected = '', notice = '') {
