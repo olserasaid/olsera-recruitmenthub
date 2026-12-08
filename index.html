@@ -3265,7 +3265,7 @@ const closeCfm=()=>{_cfmFn=null;const el=document.getElementById('cfm-ov');if(el
 const runCfm=()=>{const fn=_cfmFn;closeCfm();if(typeof fn==='function')fn()};
 function confirmBox({title,msg,detail='',okText='Ya, Lanjutkan',danger=false,onOk}){
  closeCfm();_cfmFn=onOk;
- const ov=document.createElement('div');ov.id='cfm-ov';ov.className='ov';ov.style.zIndex='25';
+ const ov=document.createElement('div');ov.id='cfm-ov';ov.className='ov';ov.style.zIndex='999';
  ov.onclick=ev=>{if(ev.target===ov)closeCfm()};
  ov.innerHTML=`<div class="md2" style="max-width:440px;border:1px solid var(--bd);box-shadow:0 16px 40px #0004">
   <h3 style="margin:0 0 8px;font-size:17px;color:${danger?'var(--er)':'var(--ac)'}">${e(title)}</h3>
@@ -5104,6 +5104,9 @@ function cpPaint(panel, selected = '', notice = '') {
     languageLabel.append(cpNode('span', 'Preview language'));
 
     const languageSelect = cpNode('select');
+    languageSelect.id = 'cp-preview-lang';
+    languageSelect.name = 'previewLanguage';
+    languageLabel.htmlFor = 'cp-preview-lang';
     languageSelect.dataset.previewLanguage = 'true';
     languageSelect.setAttribute('aria-label', 'Preview language');
 
@@ -5128,7 +5131,7 @@ function cpPaint(panel, selected = '', notice = '') {
       // Baca ulang agar perpindahan bahasa memakai isi form terbaru.
       const p = read();
       const code = languageSelect.value;
-      const locale = code === 'id' ? null : p.contentLocales[code];
+      const locale = code === 'id' ? null : p.contentLocales?.[code];
 
       body.replaceChildren(
         cpNode('p', 'PT. Olsera Indonesia Pratama', 'mu'),
