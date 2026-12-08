@@ -1554,7 +1554,23 @@ input:focus, select:focus, textarea:focus {
   grid-column: 3 / span 1;
   grid-row: 1 / span 2;
   background: linear-gradient(145deg, #fff3e4 0%, #ffedd5 100%);
-  justify-content: space-between;
+  justify-content: flex-start;
+}
+.cb-more-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.78);
+  color: #1e293b;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.cb-more-btn:hover {
+  background: #ffffff;
 }
 .cb-tip-top {
   display: flex;
@@ -2068,6 +2084,16 @@ function cpRenderBentoSections(container, opts) {
     }
   };
 
+  const moreLabels = {
+    id: ['Selengkapnya ▾', 'Ringkas ▴'],
+    en: ['More ▾', 'Less ▴'],
+    zh: ['展开详情 ▾', '收起 ▴'],
+    de: ['Mehr ▾', 'Weniger ▴'],
+    ar: ['المزيد ▾', 'أقل ▴'],
+    es: ['Ver más ▾', 'Menos ▴']
+  };
+  const [moreTxt, lessTxt] = moreLabels[lang] || moreLabels.en;
+
   const t = i18n[lang] || i18n.en;
   const icons = [
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12l2 2 4-4"/></svg>',
@@ -2076,17 +2102,52 @@ function cpRenderBentoSections(container, opts) {
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>'
   ];
 
+  // Ambil 1-2 kalimat inti (maks ~155 karakter) agar kartu minimalis & hooking
+  function distillHook(text, maxChars = 155) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (clean.length <= maxChars) return { short: clean, hasMore: false };
+
+    const sentences = clean.match(/[^.!?。！？]+[.!?。！？]+/g) || [clean];
+    let out = sentences[0].trim();
+    if (sentences[1] && (out + ' ' + sentences[1].trim()).length <= maxChars + 25) {
+      out += ' ' + sentences[1].trim();
+    }
+    if (out.length > maxChars + 35) {
+      out = out.slice(0, maxChars).replace(/\s+\S*$/, '') + '…';
+    }
+    return { short: out, hasMore: out.length < clean.length };
+  }
+
   function parseTipsInto4Cards(raw) {
-    const clean = String(raw || '').trim();
+    let clean = String(raw || '').trim();
     if (!clean) return [];
 
-    const roleSplit = clean.split(/\n\s*(?=(?:Saran berdasarkan informasi lowongan|Role-specific|Suggestions based on|Empfehlungen|نصائح|Sugerencias)[^\n]*:)/i);
-    const mainBlock = roleSplit[0] || '';
-    const roleBlock = roleSplit.slice(1).join('\n').trim();
+    // 1. Buang baris pembuka ("Panduan umum..." / "General job application guidance")
+    // agar item bernomor 1. selalu masuk ke Kartu 01.
+    clean = clean.replace(/^[^\n\d•\-]{3,95}\n+(?=\d+[\.\)]\s+)/, '').trim();
 
+    // 2. Pisahkan bagian saran khusus lowongan (baik header terpisah maupun inline "For <Role>, ...")
+    const roleSplit = clean.split(/\n\s*(?=(?:Saran berdasarkan informasi lowongan|Role-specific|Suggestions based on|Empfehlungen|نصائح|Sugerencias)[^\n]*:)/i);
+    let mainBlock = roleSplit[0] || '';
+    let roleBlock = roleSplit.slice(1).join('\n').trim();
+
+    // Ekstrak kalimat spesifik peran yang terselip di dalam poin CV (misal: "For Stakeholder Relations, ...")
+    if (!roleBlock && Array.isArray(roleNames) && roleNames.length) {
+      const escapedRoles = roleNames
+        .map(r => r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('|');
+      const inlineRoleRe = new RegExp(`(?:^|\\n|\\s)(?=(?:For|Untuk|Für|Para)\\s+(?:${escapedRoles})[,:])`, 'i');
+      const mIdx = mainBlock.search(inlineRoleRe);
+      if (mIdx > 40) {
+        roleBlock = mainBlock.slice(mIdx).trim();
+        mainBlock = mainBlock.slice(0, mIdx).trim();
+      }
+    }
+
+    // 3. Pecah poin bernomor (1., 2., 3., 4., 5.)
     const numbered = mainBlock
-      .split(/\n(?=\d+[\.\)]\s+)/)
-      .map(s => s.replace(/^\d+[\.\)]\s+/, '').trim())
+      .split(/(?:^|\n)\s*\d+[\.\)]\s+/)
+      .map(s => s.trim())
       .filter(Boolean);
 
     let items = numbered.length >= 2
@@ -2097,7 +2158,7 @@ function cpRenderBentoSections(container, opts) {
     for (let i = 0; i < 3; i++) {
       if (!items[i]) break;
       const colonIdx = items[i].indexOf(':');
-      if (colonIdx > 3 && colonIdx < 55) {
+      if (colonIdx > 3 && colonIdx < 50) {
         cards.push({
           title: items[i].slice(0, colonIdx).trim(),
           body: items[i].slice(colonIdx + 1).trim()
@@ -2110,24 +2171,24 @@ function cpRenderBentoSections(container, opts) {
       }
     }
 
+    // 4. Kartu ke-4 merangkum langkah penawaran/wawancara + saran spesifik posisi
     const remainder = items.slice(3);
-    const combined4 = [...remainder, roleBlock].filter(Boolean).join('\n\n');
-    if (combined4 || cards.length >= 3) {
-      let title4 = t.tipFallbackTitles[3];
-      let body4 = combined4;
-      if (roleBlock) {
-        title4 = t.roleCardTitle;
-        body4 = combined4.replace(/^[^\n:]+:\s*\n?/, '').trim();
-      } else if (remainder.length === 1) {
+    const cleanRoleText = roleBlock.replace(/^[^\n:]+:\s*\n?/, '').trim();
+    const combined4 = [...remainder, cleanRoleText].filter(Boolean).join('\n\n');
+
+    if (combined4) {
+      let title4 = cleanRoleText ? t.roleCardTitle : t.tipFallbackTitles[3];
+      if (!cleanRoleText && remainder.length === 1) {
         const cIdx = remainder[0].indexOf(':');
-        if (cIdx > 3 && cIdx < 55) {
+        if (cIdx > 3 && cIdx < 50) {
           title4 = remainder[0].slice(0, cIdx).trim();
-          body4 = remainder[0].slice(cIdx + 1).trim();
         }
       }
-      if (body4) {
-        cards.push({ title: title4, body: body4, isRoleCard: true });
-      }
+      cards.push({
+        title: title4,
+        body: combined4,
+        isRoleCard: true
+      });
     }
     return cards.slice(0, 4);
   }
@@ -2200,7 +2261,22 @@ function cpRenderBentoSections(container, opts) {
         card.append(pills);
       }
 
-      card.append(cpNode('p', item.body, 'cb-card-body'));
+      const { short, hasMore } = distillHook(item.body, item.isRoleCard ? 165 : 145);
+      const bodyEl = cpNode('p', short, 'cb-card-body');
+      card.append(bodyEl);
+
+      if (hasMore) {
+        let expanded = false;
+        const toggleBtn = cpNode('button', moreTxt, 'cb-more-btn');
+        toggleBtn.type = 'button';
+        toggleBtn.addEventListener('click', () => {
+          expanded = !expanded;
+          bodyEl.textContent = expanded ? item.body : short;
+          toggleBtn.textContent = expanded ? lessTxt : moreTxt;
+        });
+        card.append(toggleBtn);
+      }
+
       grid.append(card);
     });
 
