@@ -5263,7 +5263,7 @@ function cpPaint(panel, selected = '', notice = '') {
   form.append(actions);
   panel.replaceChildren(cpNode('h2', 'Portal Kandidat'), head, status, form, preview);
 
-  if (['tes-draf-ai', 'tes-draft-ai'].includes(rec?.slug) && !rec.published) {
+  if (rec && !rec.published) {
     const aiPanel = cpNode('section', undefined, 'card');
     aiPanel.style.marginTop = '12px';
 
