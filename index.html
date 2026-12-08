@@ -4907,6 +4907,8 @@ function cpPaint(panel, selected = '', notice = '') {
   const d = rec?.draft || {};
   const head = cpNode('div', undefined, 'tb');
   const picker = cpNode('select');
+  picker.id = 'cp-portal-select';
+  picker.name = 'portal';
   picker.setAttribute('aria-label', 'Select a portal');
   const fresh = cpNode('option', '+ New portal');
   fresh.value = '';
