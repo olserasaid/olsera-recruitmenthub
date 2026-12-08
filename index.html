@@ -5034,6 +5034,7 @@ function cpPaint(panel, selected = '', notice = '') {
     }
 
     localeFields[code] = {
+      section: section,
       tips: localeTips,
       faq: localeFaq
     };
@@ -5311,6 +5312,93 @@ function cpPaint(panel, selected = '', notice = '') {
 
         output.append(cpNode('h3', label), copy, copyButton);
       });
+
+      const aiLocales =
+        proposal.contentLocales && typeof proposal.contentLocales === 'object'
+          ? proposal.contentLocales
+          : {};
+
+      const availableLangs = languages.filter(([code]) => {
+        const loc = aiLocales[code];
+        return (typeof loc?.tips === 'string' && loc.tips.trim()) ||
+               (typeof loc?.faq === 'string' && loc.faq.trim());
+      });
+
+      if (availableLangs.length) {
+        output.append(
+          cpNode('h3', 'Usulan Terjemahan AI (Siap Ditinjau)'),
+          cpNode('p', 'Buka tiap bahasa untuk meninjau atau salin ke form draf HR.', 'mu')
+        );
+
+        const copyAllBtn = cpButton('Salin Semua Bahasa ke Draf HR', () => {
+          if (busy || !aiPanel.isConnected || !cpAllowed() || !CP.key) return;
+          const message = [
+            stale ? 'Usulan ini dibuat dari versi draf yang lebih lama.' : '',
+            'Salin semua usulan terjemahan AI (5 bahasa) ke form draf HR?',
+            'Isi kolom terjemahan saat ini akan diganti. Klik Save draft untuk menyimpan.'
+          ].filter(Boolean).join('\n\n');
+
+          if (!window.confirm(message)) return;
+
+          availableLangs.forEach(([code]) => {
+            const loc = aiLocales[code] || {};
+            if (typeof loc.tips === 'string' && loc.tips.trim()) {
+              localeFields[code].tips.value = loc.tips.trim();
+            }
+            if (typeof loc.faq === 'string' && loc.faq.trim()) {
+              localeFields[code].faq.value = loc.faq.trim();
+            }
+            if (localeFields[code].section) localeFields[code].section.open = true;
+          });
+
+          aiStatus.textContent =
+            'Semua terjemahan AI disalin ke form. Tinjau tiap bahasa, lalu klik Save draft.';
+        });
+        output.append(copyAllBtn);
+
+        availableLangs.forEach(([code, langLabel]) => {
+          const loc = aiLocales[code] || {};
+          const langDetails = cpNode('details');
+          langDetails.style.margin = '10px 0';
+          const langSummary = cpNode('summary', `${langLabel} — Usulan AI`);
+          langSummary.style.cursor = 'pointer';
+          langDetails.append(langSummary);
+
+          [
+            ['Hiring Tips & Tricks', loc.tips, localeFields[code].tips, `Salin Tips ${langLabel} ke Draf HR`],
+            ['FAQ', loc.faq, localeFields[code].faq, `Salin FAQ ${langLabel} ke Draf HR`]
+          ].forEach(([fieldLabel, text, targetField, btnText]) => {
+            if (typeof text !== 'string' || !text.trim()) return;
+
+            const copy = cpNode('p', text);
+            copy.style.whiteSpace = 'pre-wrap';
+            copy.style.overflowWrap = 'anywhere';
+            copy.lang = code === 'zh' ? 'zh-Hans' : code;
+            copy.dir = code === 'ar' ? 'rtl' : 'ltr';
+
+            const btn = cpButton(btnText, () => {
+              if (busy || !aiPanel.isConnected || !cpAllowed() || !CP.key) return;
+              const message = [
+                stale ? 'Usulan ini dibuat dari versi draf yang lebih lama.' : '',
+                `Salin usulan ${fieldLabel} (${langLabel}) ke draf HR?`,
+                'Isi kolom saat ini akan diganti. Perubahan baru tersimpan jika kamu klik Save draft.'
+              ].filter(Boolean).join('\n\n');
+
+              if (!window.confirm(message)) return;
+
+              targetField.value = text;
+              if (localeFields[code].section) localeFields[code].section.open = true;
+              aiStatus.textContent =
+                `${fieldLabel} (${langLabel}) disalin ke form. Tinjau isinya, lalu klik Save draft.`;
+              targetField.focus();
+            });
+
+            langDetails.append(cpNode('h4', `${fieldLabel} — ${langLabel}`), copy, btn);
+          });
+
+          output.append(langDetails);
+        });
+      }
 
       if (stale) {
         output.append(cpNode('p',
