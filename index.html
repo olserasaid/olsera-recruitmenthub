@@ -1551,10 +1551,149 @@ input:focus, select:focus, textarea:focus {
   background: linear-gradient(145deg, #f3edff 0%, #ede9fe 100%);
 }
 .cb-tip-card--4 {
-  grid-column: 3 / span 1;
-  grid-row: 1 / span 2;
-  background: linear-gradient(145deg, #fff3e4 0%, #ffedd5 100%);
+  grid-column: 1 / span 2;
+  background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%);
   justify-content: flex-start;
+}
+
+/* Kolom Kanan: AI CV Fit Score Bento Card */
+.cb-fit-card {
+  grid-column: 3 / span 1;
+  grid-row: 1 / span 3;
+  border-radius: 22px;
+  padding: 20px;
+  background: linear-gradient(155deg, #fff7ed 0%, #ffedd5 55%, #fed7aa 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 12px 28px -8px rgba(154, 52, 18, 0.12),
+    inset 0 2px 6px rgba(255, 255, 255, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cb-fit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #9a3412;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+.cb-fit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cb-fit-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #431407;
+}
+.cb-fit-select,
+.cb-fit-file {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid rgba(154, 52, 18, 0.18);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: #0f172a;
+  font-family: inherit;
+}
+.cb-fit-file {
+  padding: 7px 9px;
+  cursor: pointer;
+}
+.cb-fit-submit {
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -4px rgba(194, 65, 12, 0.45);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.cb-fit-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.cb-fit-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.cb-fit-status {
+  margin: 0;
+  font-size: 12px;
+  color: #7c2d12;
+  line-height: 1.45;
+}
+.cb-fit-result {
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 16px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cb-fit-score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cb-fit-score-pill {
+  min-width: 54px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #16a34a;
+}
+.cb-fit-score-pill--mid { background: #d97706; }
+.cb-fit-score-pill--low { background: #dc2626; }
+.cb-fit-score-label {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.cb-fit-score-role {
+  margin: 0;
+  font-size: 11.5px;
+  color: #64748b;
+}
+.cb-fit-summary {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #334155;
+}
+.cb-fit-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #1e293b;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .cb-more-btn {
   align-self: flex-start;
@@ -2003,12 +2142,14 @@ function cpRenderBentoSections(container, opts) {
   }
 
   const {
+    slug = '',
     lang = 'id',
     tipsText = '',
     tipsFallback = false,
     faqText = '',
     faqFallback = false,
-    roleNames = []
+    roleNames = [],
+    jobsList = []
   } = opts || {};
 
   const i18n = {
@@ -2280,6 +2421,256 @@ function cpRenderBentoSections(container, opts) {
       grid.append(card);
     });
 
+// Kartu Kolom Kanan: AI CV Fit Score Screening
+    const fitUi = {
+      id: {
+        badge: 'AI CV SCREENING',
+        title: 'Cek Fit Score CV',
+        sub: 'Ukur kecocokan CV Anda dengan posisi terbuka sebelum melamar.',
+        roleLbl: 'Pilih posisi target',
+        fileLbl: 'Unggah CV (PDF, DOCX, TXT · maks 3 MB)',
+        btn: 'Hitung Fit Score',
+        busy: 'Menganalisis kecocokan CV…',
+        noRole: 'Pilih posisi terlebih dahulu.',
+        noFile: 'Pilih file CV (PDF, DOCX, atau TXT).',
+        tooBig: 'Ukuran file maksimal 3 MB.',
+        err: 'Gagal memeriksa CV. Pastikan format file valid dan coba lagi.',
+        reset: 'Cek Ulang CV'
+      },
+      en: {
+        badge: 'AI CV SCREENING',
+        title: 'Check CV Fit Score',
+        sub: 'See how well your CV matches an open role before applying.',
+        roleLbl: 'Select target role',
+        fileLbl: 'Upload CV (PDF, DOCX, TXT · max 3 MB)',
+        btn: 'Check Fit Score',
+        busy: 'Analyzing your CV match…',
+        noRole: 'Please select a target role first.',
+        noFile: 'Please upload your CV (PDF, DOCX, or TXT).',
+        tooBig: 'Maximum file size is 3 MB.',
+        err: 'Could not analyze CV. Please check the file and try again.',
+        reset: 'Check Another CV'
+      },
+      zh: {
+        badge: 'AI 简历匹配检测',
+        title: '检测简历匹配度',
+        sub: '投递前快速评估您的简历与在招职位的匹配程度。',
+        roleLbl: '选择目标职位',
+        fileLbl: '上传简历 (PDF, DOCX, TXT · 最大 3 MB)',
+        btn: '计算匹配度',
+        busy: '正在分析简历匹配度…',
+        noRole: '请先选择目标职位。',
+        noFile: '请上传简历文件 (PDF, DOCX 或 TXT)。',
+        tooBig: '文件大小不能超过 3 MB。',
+        err: '简历分析失败，请确认文件格式后重试。',
+        reset: '重新检测'
+      },
+      de: {
+        badge: 'AI CV SCREENING',
+        title: 'CV Fit-Score prüfen',
+        sub: 'Prüfen Sie vor der Bewerbung, wie gut Ihr Lebenslauf zur Stelle passt.',
+        roleLbl: 'Zielposition wählen',
+        fileLbl: 'Lebenslauf hochladen (PDF, DOCX, TXT · max. 3 MB)',
+        btn: 'Fit-Score berechnen',
+        busy: 'Lebenslauf wird analysiert…',
+        noRole: 'Bitte wählen Sie zuerst eine Position.',
+        noFile: 'Bitte laden Sie einen Lebenslauf hoch.',
+        tooBig: 'Maximale Dateigröße beträgt 3 MB.',
+        err: 'Analyse fehlgeschlagen. Bitte erneut versuchen.',
+        reset: 'Erneut prüfen'
+      },
+      ar: {
+        badge: 'فحص السيرة الذاتية بالذكاء الاصطناعي',
+        title: 'قياس توافق السيرة الذاتية',
+        sub: 'اكتشف مدى توافق سيرتك الذاتية مع الوظيفة المتاحة قبل التقديم.',
+        roleLbl: 'اختر الوظيفة المستهدفة',
+        fileLbl: 'ارفع السيرة الذاتية (PDF, DOCX, TXT · بحد أقصى 3 MB)',
+        btn: 'احسب نسبة التوافق',
+        busy: 'جارٍ تحليل السيرة الذاتية…',
+        noRole: 'يرجى اختيار الوظيفة أولاً.',
+        noFile: 'يرجى إرفاق ملف السيرة الذاتية.',
+        tooBig: 'الحد الأقصى لحجم الملف 3 ميجابايت.',
+        err: 'تعذر تحليل السيرة الذاتية. حاول مرة أخرى.',
+        reset: 'فحص سيرة ذاتية أخرى'
+      },
+      es: {
+        badge: 'AI CV SCREENING',
+        title: 'Calcular Fit Score del CV',
+        sub: 'Evalúa qué tanto encaja tu CV con la vacante antes de postularte.',
+        roleLbl: 'Selecciona el puesto',
+        fileLbl: 'Sube tu CV (PDF, DOCX, TXT · máx. 3 MB)',
+        btn: 'Calcular Fit Score',
+        busy: 'Analizando tu CV…',
+        noRole: 'Selecciona primero un puesto.',
+        noFile: 'Adjunta tu CV (PDF, DOCX o TXT).',
+        tooBig: 'El tamaño máximo es de 3 MB.',
+        err: 'No se pudo analizar el CV. Inténtalo de nuevo.',
+        reset: 'Probar otro CV'
+      }
+    };
+    const fTxt = fitUi[lang] || fitUi.en;
+
+    const fitCard = cpNode('aside', undefined, 'cb-fit-card');
+    const fitTop = cpNode('div', undefined, 'cb-tip-top');
+    fitTop.append(cpNode('span', fTxt.badge, 'cb-fit-badge'));
+    const fitIcon = cpNode('span', undefined, 'cb-icon-box');
+    fitIcon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>';
+    fitTop.append(fitIcon);
+
+    const fitForm = cpNode('div', undefined, 'cb-fit-form');
+    const roleLabel = cpNode('label', undefined, 'cb-fit-label');
+    roleLabel.append(cpNode('span', fTxt.roleLbl));
+    const roleSelect = cpNode('select', undefined, 'cb-fit-select');
+    const rolesForSelect = Array.isArray(jobsList) && jobsList.length
+      ? jobsList
+      : (Array.isArray(roleNames) ? roleNames.map((n, i) => ({ id: String(i), title: n })) : []);
+
+    rolesForSelect.forEach(r => {
+      const opt = cpNode('option', r.title);
+      opt.value = r.id;
+      roleSelect.append(opt);
+    });
+    roleLabel.append(roleSelect);
+
+    const fileLabel = cpNode('label', undefined, 'cb-fit-label');
+    fileLabel.append(cpNode('span', fTxt.fileLbl));
+    const fileInput = cpNode('input', undefined, 'cb-fit-file');
+    fileInput.type = 'file';
+    fileInput.accept = '.pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain';
+    fileLabel.append(fileInput);
+
+    const runBtn = cpNode('button', fTxt.btn, 'cb-fit-submit');
+    runBtn.type = 'button';
+
+    const fitStatus = cpNode('p', '', 'cb-fit-status');
+    fitStatus.setAttribute('role', 'status');
+    const fitResultBox = cpNode('div', undefined, 'cb-fit-result');
+    fitResultBox.hidden = true;
+
+    async function extractClientCvPayload(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (ext === 'txt' || file.type === 'text/plain') {
+        const text = await file.text();
+        return { fileName: file.name, mimeType: 'text/plain', cvText: text.slice(0, 14000) };
+      }
+      if ((ext === 'pdf' || file.type === 'application/pdf') && window.pdfjsLib) {
+        try {
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          let fullText = '';
+          const pages = Math.min(pdf.numPages || 1, 5);
+          for (let p = 1; p <= pages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            fullText += content.items.map(it => it.str).join(' ') + '\n';
+          }
+          if (fullText.trim().length > 80) {
+            return { fileName: file.name, mimeType: 'application/pdf', cvText: fullText.trim().slice(0, 14000) };
+          }
+        } catch (_) {
+          // Lanjut ke base64 agar diekstrak oleh Drive OCR di server
+        }
+      }
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          resolve(res.includes(',') ? res.split(',')[1] : res);
+        };
+        reader.onerror = () => reject(new Error('File read error'));
+        reader.readAsDataURL(file);
+      });
+      return { fileName: file.name, mimeType: file.type || 'application/octet-stream', fileBase64: base64 };
+    }
+
+    runBtn.addEventListener('click', async () => {
+      const selectedJobId = roleSelect.value;
+      const selectedRoleTitle = roleSelect.options[roleSelect.selectedIndex]?.textContent || '';
+      const file = fileInput.files && fileInput.files[0];
+
+      if (!selectedJobId) {
+        fitStatus.textContent = fTxt.noRole;
+        return;
+      }
+      if (!file) {
+        fitStatus.textContent = fTxt.noFile;
+        return;
+      }
+      if (file.size > 3 * 1024 * 1024) {
+        fitStatus.textContent = fTxt.tooBig;
+        return;
+      }
+
+      runBtn.disabled = true;
+      fitResultBox.hidden = true;
+      fitStatus.textContent = fTxt.busy;
+
+      try {
+        const payload = await extractClientCvPayload(file);
+        const res = await window.__GAS.run(
+          'pubCheckCvFitScore',
+          slug,
+          selectedJobId,
+          payload,
+          lang
+        );
+
+        const score = Math.max(0, Math.min(100, Number(res?.score) || 0));
+        const pillCls = score >= 75
+          ? 'cb-fit-score-pill'
+          : (score >= 50 ? 'cb-fit-score-pill cb-fit-score-pill--mid' : 'cb-fit-score-pill cb-fit-score-pill--low');
+
+        const scoreRow = cpNode('div', undefined, 'cb-fit-score-row');
+        const infoCol = cpNode('div');
+        infoCol.append(
+          cpNode('p', res?.label || `${score}% Match`, 'cb-fit-score-label'),
+          cpNode('p', selectedRoleTitle, 'cb-fit-score-role')
+        );
+        scoreRow.append(cpNode('span', `${score}%`, pillCls), infoCol);
+
+        const list = cpNode('ul', undefined, 'cb-fit-list');
+        [...(res?.strengths || []).slice(0, 2), ...(res?.improvements || []).slice(0, 1)].forEach(point => {
+          if (point) list.append(cpNode('li', point));
+        });
+
+        const resetBtn = cpNode('button', fTxt.reset, 'cb-more-btn');
+        resetBtn.type = 'button';
+        resetBtn.addEventListener('click', () => {
+          fitResultBox.hidden = true;
+          fitForm.hidden = false;
+          fileInput.value = '';
+          fitStatus.textContent = '';
+        });
+
+        fitResultBox.replaceChildren(
+          scoreRow,
+          cpNode('p', res?.summary || '', 'cb-fit-summary'),
+          list,
+          resetBtn
+        );
+        fitForm.hidden = true;
+        fitResultBox.hidden = false;
+        fitStatus.textContent = '';
+      } catch (err) {
+        fitStatus.textContent = err?.message || fTxt.err;
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+
+    if (rolesForSelect.length) {
+      fitForm.append(roleLabel, fileLabel, runBtn);
+    }
+    fitCard.append(
+      fitTop,
+      cpNode('h4', fTxt.title, 'cb-card-title'),
+      cpNode('p', fTxt.sub, 'cb-card-body'),
+      fitForm,
+      fitStatus,
+      fitResultBox
+    );
+    grid.append(fitCard);
+    
     sec.append(grid);
     container.append(sec);
   }
@@ -3064,14 +3455,18 @@ async function renderCareerPage(slug) {
       resourcesContainer.replaceChildren();
 
       cpRenderBentoSections(resourcesContainer, {
+        slug: slug,
         lang: normalizedCode,
         tipsText: normalizedCode === 'id' ? tipsSource : (tipsTrans || tipsSource),
         tipsFallback: normalizedCode !== 'id' && !tipsTrans && !!tipsSource,
         faqText: normalizedCode === 'id' ? faqSource : (faqTrans || faqSource),
         faqFallback: normalizedCode !== 'id' && !faqTrans && !!faqSource,
-        roleNames: localizedRoleNames
+        roleNames: localizedRoleNames,
+        jobsList: jobs.map(job => ({
+          id: job.id,
+          title: careerJobVersion(job).fields?.title || job.title || job.id
+        }))
       });
-    }
 
     addCareerScreenLanguage(content, data.title, paintContentForLanguage);
 
@@ -5680,12 +6075,14 @@ function cpPaint(panel, selected = '', notice = '') {
       const faqTrans = typeof locale?.faq === 'string' ? locale.faq.trim() : '';
 
       cpRenderBentoSections(body, {
+        slug: rec?.slug || slug.value.trim(),
         lang: code,
         tipsText: code === 'id' ? tipsSource : (tipsTrans || tipsSource),
         tipsFallback: code !== 'id' && !tipsTrans && !!tipsSource,
         faqText: code === 'id' ? faqSource : (faqTrans || faqSource),
         faqFallback: code !== 'id' && !faqTrans && !!faqSource,
-        roleNames: visible.map(id => jobLabels.get(id)).filter(Boolean)
+        roleNames: visible.map(id => jobLabels.get(id)).filter(Boolean),
+        jobsList: visible.map(id => ({ id: id, title: jobLabels.get(id) || id }))
       });
     }
 
