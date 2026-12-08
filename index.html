@@ -2618,13 +2618,17 @@ function cpRenderBentoSections(container, opts) {
         const score = Math.max(0, Math.min(100, Number(res?.score) || 0));
         const pillCls = score >= 75
           ? 'cb-fit-score-pill'
-          : (score >= 50 ? 'cb-fit-score-pill cb-fit-score-pill--mid' : 'cb-fit-score-pill cb-fit-score-pill--low');
+          : (score >= 60 ? 'cb-fit-score-pill cb-fit-score-pill--mid' : 'cb-fit-score-pill cb-fit-score-pill--low');
 
         const scoreRow = cpNode('div', undefined, 'cb-fit-score-row');
         const infoCol = cpNode('div');
+        const bd = res?.bd;
+        const bdLine = bd
+          ? `Skill ${bd.skill ?? '-'} · Exp ${bd.exp ?? '-'} · Edu ${bd.edu ?? '-'} · Fit ${bd.fit ?? '-'}`
+          : selectedRoleTitle;
         infoCol.append(
           cpNode('p', res?.label || `${score}% Match`, 'cb-fit-score-label'),
-          cpNode('p', selectedRoleTitle, 'cb-fit-score-role')
+          cpNode('p', bdLine, 'cb-fit-score-role')
         );
         scoreRow.append(cpNode('span', `${score}%`, pillCls), infoCol);
 
