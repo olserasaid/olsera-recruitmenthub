@@ -1695,15 +1695,92 @@ input:focus, select:focus, textarea:focus {
   flex-direction: column;
   gap: 4px;
 }
+
+.cb-fit-card,
+.cb-tip-card,
+.cb-faq-card {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cb-fit-file {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Responsif Tablet & Mobile (<= 860px) */
+@media (max-width: 860px) {
+  .cb-section {
+    padding: 0 2px;
+    overflow-x: hidden;
+  }
+  .cb-heading {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  .cb-tips-grid,
+  .cb-faq-grid {
+    display: grid;
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+  .cb-tip-card--1,
+  .cb-tip-card--2,
+  .cb-tip-card--3,
+  .cb-tip-card--4,
+  .cb-fit-card {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    width: 100%;
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .cb-card-title {
+    font-size: 15.5px;
+    line-height: 1.35;
+  }
+  .cb-card-body {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .cb-role-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cb-role-pill {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    line-height: 1.3;
+  }
+  /* Font 16px mencegah auto-zoom layar di browser HP (iOS/Android) saat memilih posisi */
+  .cb-fit-select {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+  .cb-fit-file {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+  .cb-fit-submit {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+}
 .cb-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
   align-self: flex-start;
-  margin-top: 2px;
-  padding: 4px 10px;
+  margin-top: 4px;
+  padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid rgba(15, 23, 42, 0.12);
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.85);
   color: #1e293b;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease;
