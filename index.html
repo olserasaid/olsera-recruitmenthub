@@ -3413,7 +3413,7 @@ async function renderCareerPage(slug) {
       dialog.append(part);
     });
 
-    const base = (window.__BASE || 'https://olserasaid.github.io/olsera-talenthub/')
+    const base = (window.__BASE || 'https://olserasaid.github.io/olsera-recruitmenthub/')
       .split('#')[0];
     const link = el('a', apply, 'oc-pill oc-detail-apply');
     link.href = base + '#apply-' + encodeURIComponent(job.id);
@@ -6291,7 +6291,7 @@ function cpPaint(panel, selected = '', notice = '') {
   if (rec?.published) {
     actions.append(cpButton('Unpublish', () => savePortal('unpublish'), 'btn dg'));
     const link = cpNode('a', 'Open published portal', 'btn sec');
-    const base = window.__BASE || 'https://olserasaid.github.io/olsera-talenthub/';
+    const base = window.__BASE || 'https://olserasaid.github.io/olsera-recruitmenthub/';
     link.href = base.split('#')[0] + '#careers-' + encodeURIComponent(rec.slug);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
