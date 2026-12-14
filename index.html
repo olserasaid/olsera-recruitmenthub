@@ -3063,9 +3063,15 @@ async function renderCareerPage(slug) {
   }
 
   function focusSection(target) {
+    if (!target) return;
     target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (window.__olAllowFocusScroll) {
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(evt =>
+    window.addEventListener(evt, () => { window.__olAllowFocusScroll = true; }, { once: true, passive: true })
+  );
 
   const page = el('div', undefined, 'ol-careers');
   app.replaceChildren(page);
