@@ -222,6 +222,84 @@ main .card.pwl {
   .ol-hero-btn{width:100%;padding:12px;margin-top:4px}
 }
 
+/* Kartu Lowongan & Header Bagian — Claymorphism (Olsera Brand Guidelines) */
+.ol-jobs-title{
+  color:#16397b!important;
+  font-family:'Montserrat Alternates',Montserrat,sans-serif!important;
+  font-weight:800!important;
+  letter-spacing:-.3px
+}
+.ol-jobs-count{
+  display:inline-flex!important;align-items:center;gap:7px;
+  padding:7px 15px!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#ffffff 0%,#eef8fe 100%)!important;
+  border:1px solid rgba(255,255,255,.95)!important;
+  color:#16397b!important;font:700 12.5px/1 Montserrat,sans-serif!important;
+  box-shadow:0 6px 14px -4px rgba(22,57,123,.12),inset 0 2px 4px #ffffff,inset 0 -2px 5px rgba(109,206,245,.28)!important
+}
+.ol-jobs-count:before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:linear-gradient(135deg,#0080c5,#16397b);flex:none
+}
+.ol-job-card{
+  position:relative!important;overflow:hidden!important;
+  border-radius:24px!important;
+  background:linear-gradient(145deg,#ffffff 0%,#f1f9fe 100%)!important;
+  border:1px solid rgba(255,255,255,.95)!important;
+  box-shadow:0 14px 28px -10px rgba(22,57,123,.13),0 4px 10px -2px rgba(0,128,197,.06),inset 0 3px 8px rgba(255,255,255,.98),inset 0 -7px 14px rgba(109,206,245,.26)!important;
+  transition:transform .22s ease,box-shadow .22s ease!important
+}
+.ol-job-card[data-ol-tone="1"]{
+  background:linear-gradient(145deg,#f8fcff 0%,#e3f4fd 100%)!important;
+  box-shadow:0 14px 28px -10px rgba(22,57,123,.14),0 4px 10px -2px rgba(0,128,197,.07),inset 0 3px 8px rgba(255,255,255,.98),inset 0 -7px 14px rgba(0,128,197,.18)!important
+}
+.ol-job-card[data-ol-tone="2"]{
+  background:linear-gradient(145deg,#f9fbff 0%,#e7f0fb 100%)!important;
+  box-shadow:0 14px 28px -10px rgba(22,57,123,.14),0 4px 10px -2px rgba(22,57,123,.06),inset 0 3px 8px rgba(255,255,255,.98),inset 0 -7px 14px rgba(22,57,123,.14)!important
+}
+.ol-job-card:hover{
+  transform:translateY(-4px)!important;
+  box-shadow:0 20px 36px -10px rgba(22,57,123,.20),0 6px 14px -2px rgba(0,128,197,.10),inset 0 3px 9px #ffffff,inset 0 -7px 16px rgba(109,206,245,.36)!important
+}
+/* Ornamen Cincin & Titik Olsera di sudut kanan bawah kartu (70% opacity, aman dari teks) */
+.ol-job-card:after{
+  content:"";position:absolute;right:-16px;bottom:-18px;width:118px;height:118px;
+  pointer-events:none;background-repeat:no-repeat;background-size:contain;opacity:.72;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='jc1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230080c5' stop-opacity='.65'/%3E%3Cstop offset='100%25' stop-color='%236dcef5' stop-opacity='.45'/%3E%3C/linearGradient%3E%3CradialGradient id='jd1' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23a6e3fa'/%3E%3Cstop offset='60%25' stop-color='%230080c5'/%3E%3Cstop offset='100%25' stop-color='%2316397b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='76' cy='76' r='34' fill='none' stroke='url(%23jc1)' stroke-width='10'/%3E%3Ccircle cx='42' cy='46' r='11' fill='url(%23jd1)'/%3E%3C/svg%3E")
+}
+.ol-job-card[data-ol-tone="1"]:after{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='jc2' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2316397b' stop-opacity='.58'/%3E%3Cstop offset='100%25' stop-color='%236dcef5' stop-opacity='.42'/%3E%3C/linearGradient%3E%3CradialGradient id='jd2' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%236dcef5'/%3E%3Cstop offset='60%25' stop-color='%230080c5'/%3E%3Cstop offset='100%25' stop-color='%2316397b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='78' cy='78' r='34' fill='none' stroke='url(%23jc2)' stroke-width='10'/%3E%3Ccircle cx='45' cy='96' r='12' fill='url(%23jd2)'/%3E%3C/svg%3E")
+}
+.ol-job-card[data-ol-tone="2"]:after{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='jc3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236dcef5' stop-opacity='.72'/%3E%3Cstop offset='100%25' stop-color='%230080c5' stop-opacity='.48'/%3E%3C/linearGradient%3E%3CradialGradient id='jd3' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='55%25' stop-color='%236dcef5'/%3E%3Cstop offset='100%25' stop-color='%230080c5'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='76' cy='74' r='34' fill='none' stroke='url(%23jc3)' stroke-width='10'/%3E%3Ccircle cx='46' cy='44' r='10' fill='url(%23jd3)'/%3E%3C/svg%3E")
+}
+.ol-job-card h2,.ol-job-card h3,.ol-job-card h4{
+  position:relative;z-index:1;
+  color:#16397b!important;
+  font-family:Montserrat,system-ui,sans-serif!important;
+  font-weight:800!important
+}
+.ol-job-card p,.ol-job-card span,.ol-job-card small{
+  position:relative;z-index:1;
+  color:#242424!important;opacity:.82
+}
+.ol-job-btn{
+  position:relative!important;z-index:2!important;
+  border-radius:999px!important;
+  padding:9px 20px!important;
+  background:linear-gradient(180deg,#ffffff 0%,#eef7fd 100%)!important;
+  border:1px solid rgba(255,255,255,.96)!important;
+  color:#16397b!important;font:700 13px/1.2 Montserrat,sans-serif!important;
+  box-shadow:0 6px 14px -3px rgba(22,57,123,.14),inset 0 2px 4px #ffffff,inset 0 -3px 6px rgba(109,206,245,.32)!important;
+  transition:all .18s ease!important
+}
+.ol-job-card:hover .ol-job-btn,.ol-job-btn:hover{
+  background:linear-gradient(135deg,#0080c5 0%,#16397b 100%)!important;
+  border-color:transparent!important;
+  color:#ffffff!important;
+  box-shadow:0 8px 16px -4px rgba(0,128,197,.44),inset 0 2px 4px rgba(109,206,245,.65),inset 0 -3px 6px rgba(10,25,60,.38)!important
+}
+
 /* KPI & Charts */
 .kpi{position:relative;overflow:hidden}.kpi small{color:var(--mu)}.kpi div{font-size:28px;color:var(--tx);font-weight:700}
 .kpi::after{content:"";position:absolute;right:-16px;top:-16px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#6dcef5,#0080c5);opacity:.32}
@@ -3869,6 +3947,15 @@ function applyCareerHeroV2(root, portalData, openJobs) {
       el.children.length === 0 &&
       /^(lowongan|openings|职位数|stellen|الوظائف|vacantes)\s*:\s*\d+/i.test((el.textContent || '').trim())
     );
+
+    const sectionTitle = Array.from(root.querySelectorAll('h1, h2, h3')).find(el => !el.closest('.ol-hero-v2'));
+    if (sectionTitle) sectionTitle.classList.add('ol-jobs-title');
+    if (countNode) countNode.classList.add('ol-jobs-count');
+    jobCards.forEach((card, idx) => {
+      card.classList.add('ol-job-card');
+      card.dataset.olTone = String(idx % 3);
+    });
+    jobButtons.forEach(btn => btn.classList.add('ol-job-btn'));
 
     function filterJobCards() {
       const q = kwInput.value.trim().toLowerCase();
