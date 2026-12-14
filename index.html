@@ -7328,7 +7328,87 @@ function labelMobileTables() {
       reader.readAsDataURL(file);
     });
   }
+function getSavedFavicon() {
+    try { return localStorage.getItem('olsera_tf_favicon') || ''; } catch (e) { return ''; }
+  }
 
+  function resizeFaviconSquare(file, size = 64) {
+    return new Promise((resolve, reject) => {
+      const isSvg = file && (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name));
+      if (!file || (!/^image\/(png|jpeg|webp)$/i.test(file.type) && !isSvg)) {
+        reject(new Error('Format ikon harus PNG, SVG, JPG, atau WebP.'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawUrl = String(reader.result || '');
+        if (isSvg && rawUrl.length <= 12000) {
+          resolve(rawUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, size, size);
+          const scale = Math.min(size / img.width, size / img.height);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          ctx.drawImage(img, Math.round((size - w) / 2), Math.round((size - h) / 2), w, h);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => reject(new Error('Ikon gagal diproses.'));
+        img.src = rawUrl;
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file ikon.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function applyBrowserFavicon(customSrc) {
+    const src = customSrc || getSavedFavicon() || (typeof getSavedLogo === 'function' && getSavedLogo()) || (typeof DEFAULT_LOGO !== 'undefined' ? DEFAULT_LOGO : '');
+    if (!src) return;
+
+    const setLink = (href) => {
+      let link = document.querySelector('link[rel*="icon"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.type = 'image/png';
+      link.href = href;
+    };
+
+    if (src.startsWith('data:image/svg+xml')) {
+      setLink(src);
+      return;
+    }
+
+    const img = new Image();
+    img.onload = () => {
+      const size = 64;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+      const scale = Math.min(size / img.width, size / img.height);
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+      ctx.drawImage(img, Math.round((size - w) / 2), Math.round((size - h) / 2), w, h);
+      setLink(canvas.toDataURL('image/png'));
+    };
+    img.src = src;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => applyBrowserFavicon());
+  } else {
+    applyBrowserFavicon();
+  }
   function injectProfilOrganisasiLogoField() {
     const subHd = document.querySelector('.set-sub-hd');
     if (!subHd || !/profil organisasi/i.test(subHd.textContent || '')) return;
@@ -7368,6 +7448,63 @@ function labelMobileTables() {
       if (typeof toast === 'function') toast(msg);
       else alert(msg);
     };
+
+    // --- Pengaturan Terpisah: Ikon Tab Browser (Favicon 1:1) ---
+    const savedFav = typeof getSavedFavicon === 'function' ? getSavedFavicon() : '';
+    const favWrap = document.createElement('div');
+    favWrap.id = 'org-favicon-section';
+    favWrap.className = 'fl';
+    favWrap.innerHTML = `
+      <span>Ikon Tab Browser (Favicon)</span>
+      <div class="logo-up-box">
+        <div class="logo-prev" style="width:58px;height:58px;border-radius:16px">
+          <img id="org-fav-prev-img" src="${savedFav || draftLogo || DEFAULT_LOGO}" alt="Favicon Browser">
+        </div>
+        <div class="logo-up-info">
+          <div class="logo-up-act">
+            <label class="btn sec" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+              Pilih Ikon Tab
+              <input type="file" id="org-fav-input" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" style="display:none">
+            </label>
+            <button type="button" class="btn dg" id="org-fav-reset" ${savedFav ? '' : 'style="display:none"'}>Reset Ikon</button>
+          </div>
+          <div class="logo-note">
+            <b>Khusus Tab Web Explorer:</b> Gunakan ikon <b>persegi 1:1</b> (misalnya ikon balon Olsera saja) agar tidak gepeng. Otomatis diubah ke <b>64×64 px</b> (&lt; 10 KB).
+          </div>
+        </div>
+      </div>
+    `;
+    wrap.insertAdjacentElement('afterend', favWrap);
+
+    const favInput = favWrap.querySelector('#org-fav-input');
+    const favPrev = favWrap.querySelector('#org-fav-prev-img');
+    const favReset = favWrap.querySelector('#org-fav-reset');
+
+    favInput.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const favUrl = await resizeFaviconSquare(f, 64);
+        localStorage.setItem('olsera_tf_favicon', favUrl);
+        favPrev.src = favUrl;
+        favReset.style.display = '';
+        if (typeof applyBrowserFavicon === 'function') applyBrowserFavicon(favUrl);
+        notify('Ikon tab browser berhasil diperbarui.');
+      } catch (err) {
+        notify(err.message || 'Gagal memproses ikon tab browser.');
+      } finally {
+        favInput.value = '';
+      }
+    });
+
+    favReset.addEventListener('click', () => {
+      localStorage.removeItem('olsera_tf_favicon');
+      const fallback = getSavedLogo() || DEFAULT_LOGO;
+      favPrev.src = fallback;
+      favReset.style.display = 'none';
+      if (typeof applyBrowserFavicon === 'function') applyBrowserFavicon(fallback);
+      notify('Ikon tab browser dikembalikan ke default.');
+    });
 
     fileInput.onchange = async (e) => {
       const file = e.target.files && e.target.files[0];
