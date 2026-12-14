@@ -7737,5 +7737,37 @@ function getSavedFavicon() {
     done: function () {}
   };
 })();
+/* ===== Pengunci Posisi Header Saat Reload ===== */
+(function () {
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+
+  function snapToCareerHeader() {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
+    const hero = document.querySelector('.ol-hero-v2');
+    if (hero) {
+      let parent = hero.parentElement;
+      while (parent && parent !== document.body) {
+        if (parent.scrollTop > 0) parent.scrollTop = 0;
+        parent = parent.parentElement;
+      }
+    }
+  }
+
+  snapToCareerHeader();
+  document.addEventListener('DOMContentLoaded', () => {
+    snapToCareerHeader();
+    setTimeout(snapToCareerHeader, 120);
+    setTimeout(snapToCareerHeader, 450);
+  });
+  window.addEventListener('load', () => {
+    snapToCareerHeader();
+    setTimeout(snapToCareerHeader, 150);
+  });
+})();
 </script>
 </body></html>
