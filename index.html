@@ -251,63 +251,111 @@ main .card.pwl {
   content:"";width:7px;height:7px;border-radius:50%;
   background:linear-gradient(135deg,#0080c5,#16397b);flex:none
 }
-.ol-job-card{
-  position:relative!important;overflow:hidden!important;
-  border-radius:24px!important;
-  background:linear-gradient(145deg,#ffffff 0%,#f1f9fe 100%)!important;
-  border:1px solid rgba(255,255,255,.95)!important;
-  box-shadow:0 14px 28px -10px rgba(22,57,123,.13),0 4px 10px -2px rgba(0,128,197,.06),inset 0 3px 8px rgba(255,255,255,.98),inset 0 -7px 14px rgba(109,206,245,.26)!important;
-  transition:transform .22s ease,box-shadow .22s ease!important
+/* Opsi 4 — Interactive Split Master-Detail (Gaya Atlassian & Figma — Claymorphism Olsera) */
+.ol-split-wrap{
+  display:grid;grid-template-columns:minmax(290px,42%) 1fr;gap:22px;align-items:start;margin-top:6px
 }
-.ol-job-card[data-ol-tone="1"]{
-  background:linear-gradient(145deg,#f8fcff 0%,#e3f4fd 100%)!important;
-  box-shadow:0 14px 28px -10px rgba(22,57,123,.14),0 4px 10px -2px rgba(0,128,197,.07),inset 0 3px 8px rgba(255,255,255,.98),inset 0 -7px 14px rgba(0,128,197,.18)!important
+.ol-split-list{display:flex;flex-direction:column;gap:14px}
+.ol-split-item{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:18px 20px;border-radius:22px;cursor:pointer;
+  background:linear-gradient(145deg,#ffffff 0%,#f2f9fe 100%);
+  border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:0 12px 24px -10px rgba(22,57,123,.12),inset 0 3px 7px #ffffff,inset 0 -5px 12px rgba(109,206,245,.22);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease
 }
-.ol-job-card[data-ol-tone="2"]{
-  background:linear-gradient(145deg,#f9fbff 0%,#e7f0fb 100%)!important;
-  box-shadow:0 14px 28px -10px rgba(22,57,123,.14),0 4px 10px -2px rgba(22,57,123,.06),inset 0 3px 8px rgba(255,255,255,.98),inset 0 -7px 14px rgba(22,57,123,.14)!important
+.ol-split-item:hover{
+  transform:translateY(-2px);
+  box-shadow:0 16px 30px -10px rgba(22,57,123,.17),inset 0 3px 8px #ffffff,inset 0 -5px 14px rgba(109,206,245,.30)
 }
-.ol-job-card:hover{
-  transform:translateY(-4px)!important;
-  box-shadow:0 20px 36px -10px rgba(22,57,123,.20),0 6px 14px -2px rgba(0,128,197,.10),inset 0 3px 9px #ffffff,inset 0 -7px 16px rgba(109,206,245,.36)!important
+.ol-split-item.is-active{
+  background:linear-gradient(145deg,#ffffff 0%,#e7f5fd 100%);
+  border-color:#5eb8e8;
+  box-shadow:0 14px 28px -8px rgba(0,128,197,.22),0 0 0 3px rgba(109,206,245,.26),inset 0 3px 8px #ffffff,inset 0 -6px 14px rgba(109,206,245,.34)
 }
-/* Ornamen Cincin & Titik Olsera di sudut kanan bawah kartu (70% opacity, aman dari teks) */
-.ol-job-card:after{
-  content:"";position:absolute;right:-16px;bottom:-18px;width:118px;height:118px;
+.ol-split-item-main{min-width:0;flex:1}
+.ol-split-item-title{
+  font:800 16px/1.3 Montserrat,system-ui,sans-serif;color:#242424;margin:0 0 6px;transition:color .18s
+}
+.ol-split-item.is-active .ol-split-item-title{color:#16397b}
+.ol-split-item-meta{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+  font:500 13px/1.35 Montserrat,system-ui,sans-serif;color:#526480
+}
+.ol-split-item-meta svg,.ol-prev-pill svg{
+  width:14px;height:14px;flex:none;stroke:#0080c5;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round
+}
+.ol-split-active-pill{
+  display:inline-flex;align-items:center;gap:5px;margin-top:10px;
+  padding:4px 11px;border-radius:999px;
+  background:#dff2fc;color:#0080c5;font:700 11.5px/1 Montserrat,sans-serif
+}
+.ol-split-active-pill[hidden]{display:none!important}
+.ol-split-arrow{
+  font:700 20px/1 Montserrat,sans-serif;color:#8ba0bd;flex:none;transition:transform .18s,color .18s
+}
+.ol-split-item.is-active .ol-split-arrow{color:#0080c5;transform:translateX(2px)}
+
+/* Panel Pratinjau Cepat di Kolom Kanan */
+.ol-split-preview{
+  position:sticky;top:20px;overflow:hidden;
+  padding:28px 30px;border-radius:26px;
+  background:linear-gradient(145deg,#ffffff 0%,#f0f8fe 100%);
+  border:1.5px solid rgba(255,255,255,.96);
+  box-shadow:0 18px 38px -12px rgba(22,57,123,.15),0 4px 12px rgba(0,128,197,.06),inset 0 4px 10px #ffffff,inset 0 -8px 18px rgba(109,206,245,.26)
+}
+/* Ornamen Cincin & Titik Olsera di sudut kanan atas panel pratinjau (70% opacity, aman dari teks) */
+.ol-split-preview:after{
+  content:"";position:absolute;right:-18px;top:-18px;width:146px;height:146px;
   pointer-events:none;background-repeat:no-repeat;background-size:contain;opacity:.72;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='jc1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230080c5' stop-opacity='.65'/%3E%3Cstop offset='100%25' stop-color='%236dcef5' stop-opacity='.45'/%3E%3C/linearGradient%3E%3CradialGradient id='jd1' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23a6e3fa'/%3E%3Cstop offset='60%25' stop-color='%230080c5'/%3E%3Cstop offset='100%25' stop-color='%2316397b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='76' cy='76' r='34' fill='none' stroke='url(%23jc1)' stroke-width='10'/%3E%3Ccircle cx='42' cy='46' r='11' fill='url(%23jd1)'/%3E%3C/svg%3E")
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'%3E%3Cdefs%3E%3ClinearGradient id='sp1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236dcef5' stop-opacity='.72'/%3E%3Cstop offset='100%25' stop-color='%230080c5' stop-opacity='.45'/%3E%3C/linearGradient%3E%3CradialGradient id='spd1' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23a6e3fa'/%3E%3Cstop offset='55%25' stop-color='%230080c5'/%3E%3Cstop offset='100%25' stop-color='%2316397b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='98' cy='52' r='44' fill='none' stroke='url(%23sp1)' stroke-width='12'/%3E%3Ccircle cx='66' cy='84' r='13' fill='url(%23spd1)'/%3E%3C/svg%3E")
 }
-.ol-job-card[data-ol-tone="1"]:after{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='jc2' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2316397b' stop-opacity='.58'/%3E%3Cstop offset='100%25' stop-color='%236dcef5' stop-opacity='.42'/%3E%3C/linearGradient%3E%3CradialGradient id='jd2' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%236dcef5'/%3E%3Cstop offset='60%25' stop-color='%230080c5'/%3E%3Cstop offset='100%25' stop-color='%2316397b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='78' cy='78' r='34' fill='none' stroke='url(%23jc2)' stroke-width='10'/%3E%3Ccircle cx='45' cy='96' r='12' fill='url(%23jd2)'/%3E%3C/svg%3E")
+.ol-prev-head,.ol-prev-body,.ol-prev-actions{position:relative;z-index:2}
+.ol-prev-title{
+  margin:0;padding-right:76px;
+  font:800 24px/1.22 'Montserrat Alternates',Montserrat,sans-serif;color:#16397b;letter-spacing:-.3px
 }
-.ol-job-card[data-ol-tone="2"]:after{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='jc3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236dcef5' stop-opacity='.72'/%3E%3Cstop offset='100%25' stop-color='%230080c5' stop-opacity='.48'/%3E%3C/linearGradient%3E%3CradialGradient id='jd3' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='55%25' stop-color='%236dcef5'/%3E%3Cstop offset='100%25' stop-color='%230080c5'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='76' cy='74' r='34' fill='none' stroke='url(%23jc3)' stroke-width='10'/%3E%3Ccircle cx='46' cy='44' r='10' fill='url(%23jd3)'/%3E%3C/svg%3E")
+.ol-prev-sub{margin:6px 0 0;font:500 13.5px/1.4 Montserrat,system-ui,sans-serif;color:#526480}
+.ol-prev-pills{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ol-prev-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;
+  background:linear-gradient(180deg,#ffffff 0%,#eef7fd 100%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 4px 10px -3px rgba(22,57,123,.10),inset 0 1px 3px #ffffff;
+  font:600 12.5px/1 Montserrat,sans-serif;color:#242424
 }
-.ol-job-card h2,.ol-job-card h3,.ol-job-card h4{
-  position:relative;z-index:1;
-  color:#16397b!important;
-  font-family:Montserrat,system-ui,sans-serif!important;
-  font-weight:800!important
+.ol-prev-body{margin-top:18px;padding-top:16px;border-top:1px solid #dfeef8}
+.ol-prev-body h4{margin:14px 0 6px;font:700 13.5px/1.3 Montserrat,sans-serif;color:#16397b}
+.ol-prev-body h4:first-child{margin-top:0}
+.ol-prev-body p{margin:0;font:400 13.5px/1.6 Montserrat,system-ui,sans-serif;color:#242424;opacity:.88}
+.ol-prev-body ul{margin:6px 0 0;padding-left:18px;font:400 13.5px/1.55 Montserrat,system-ui,sans-serif;color:#242424;opacity:.88}
+.ol-prev-body li{margin-bottom:4px}
+.ol-prev-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.ol-prev-apply{
+  display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;
+  padding:12px 24px;cursor:pointer;
+  background:linear-gradient(135deg,#0080c5 0%,#16397b 100%);
+  color:#ffffff;font:700 13.5px/1 Montserrat,sans-serif;
+  box-shadow:0 8px 18px -4px rgba(0,128,197,.46),inset 0 2px 5px rgba(109,206,245,.65),inset 0 -4px 8px rgba(10,25,60,.40);
+  transition:transform .16s,filter .16s
 }
-.ol-job-card p,.ol-job-card span,.ol-job-card small{
-  position:relative;z-index:1;
-  color:#242424!important;opacity:.82
+.ol-prev-apply:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.ol-prev-save{
+  display:inline-flex;align-items:center;gap:7px;border-radius:999px;
+  padding:11px 18px;cursor:pointer;
+  background:linear-gradient(180deg,#ffffff 0%,#f0f8fe 100%);
+  border:1px solid rgba(255,255,255,.95);
+  color:#16397b;font:700 13px/1 Montserrat,sans-serif;
+  box-shadow:0 6px 14px -4px rgba(22,57,123,.12),inset 0 2px 4px #ffffff;
+  transition:all .16s
 }
-.ol-job-btn{
-  position:relative!important;z-index:2!important;
-  border-radius:999px!important;
-  padding:9px 20px!important;
-  background:linear-gradient(180deg,#ffffff 0%,#eef7fd 100%)!important;
-  border:1px solid rgba(255,255,255,.96)!important;
-  color:#16397b!important;font:700 13px/1.2 Montserrat,sans-serif!important;
-  box-shadow:0 6px 14px -3px rgba(22,57,123,.14),inset 0 2px 4px #ffffff,inset 0 -3px 6px rgba(109,206,245,.32)!important;
-  transition:all .18s ease!important
-}
-.ol-job-card:hover .ol-job-btn,.ol-job-btn:hover{
-  background:linear-gradient(135deg,#0080c5 0%,#16397b 100%)!important;
-  border-color:transparent!important;
-  color:#ffffff!important;
-  box-shadow:0 8px 16px -4px rgba(0,128,197,.44),inset 0 2px 4px rgba(109,206,245,.65),inset 0 -3px 6px rgba(10,25,60,.38)!important
+.ol-prev-save svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.ol-prev-save.is-saved{background:#e1f3fc;color:#0080c5;border-color:#9cd8f7}
+.ol-prev-save.is-saved svg{fill:#0080c5}
+@media(max-width:860px){
+  .ol-split-wrap{grid-template-columns:1fr}
+  .ol-split-preview{position:static;padding:22px 20px}
+  .ol-prev-title{font-size:20px;padding-right:48px}
 }
 
 /* KPI & Charts */
@@ -3972,11 +4020,144 @@ function applyCareerHeroV2(root, portalData, openJobs) {
     const sectionTitle = Array.from(root.querySelectorAll('h1, h2, h3')).find(el => !el.closest('.ol-hero-v2'));
     if (sectionTitle) sectionTitle.classList.add('ol-jobs-title');
     if (countNode) countNode.classList.add('ol-jobs-count');
-    jobCards.forEach((card, idx) => {
-      card.classList.add('ol-job-card');
-      card.dataset.olTone = String(idx % 3);
-    });
-    jobButtons.forEach(btn => btn.classList.add('ol-job-btn'));
+
+    const visibleCards = jobCards.filter(c => c.style.display !== 'none' && !c.hidden);
+    const oldSplit = root.querySelector('.ol-split-wrap');
+    if (oldSplit) oldSplit.remove();
+
+    if (visibleCards.length > 0) {
+      const origGrid = visibleCards[0].parentElement;
+      if (origGrid && !origGrid.classList.contains('ol-hero-v2')) {
+        origGrid.style.display = 'none';
+      }
+
+      const rawJobs = Array.isArray(portalData?.jobs) ? portalData.jobs
+        : Array.isArray(portalData?.openings) ? portalData.openings
+        : Array.isArray(portalData?.items) ? portalData.items
+        : Array.isArray(portalData?.list) ? portalData.list : [];
+
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      const toLines = (val) => {
+        if (Array.isArray(val)) return val.map(x => String(x || '').trim()).filter(Boolean);
+        return String(val || '').split(/\r?\n|•/).map(x => x.replace(/^[-*•\d.)\s]+/, '').trim()).filter(Boolean);
+      };
+
+      const itemsData = visibleCards.map((card, idx) => {
+        const titleEl = card.querySelector('h2, h3, h4');
+        const title = (titleEl ? titleEl.textContent : '').trim() || `Posisi ${idx + 1}`;
+        const metaEl = Array.from(card.querySelectorAll('p, span, small')).find(el => el !== titleEl && !el.closest('button') && (el.textContent || '').trim());
+        const metaRaw = (metaEl ? metaEl.textContent : '').trim();
+        const parts = metaRaw.split('·').map(s => s.trim()).filter(Boolean);
+        const match = rawJobs.find(j => String(j.title || j.posisi || j.name || '').trim().toLowerCase() === title.toLowerCase()) || rawJobs[idx] || {};
+
+        const location = String(match.location || match.lokasi || parts[0] || 'Indonesia').trim();
+        const contract = String(match.type || match.tipe || match.contract || parts[1] || 'Full-time').trim();
+        const dept = String(match.dept || match.department || match.divisi || 'Human Capital & Operations').trim();
+        const workMode = String(match.workMode || match.mode || (/remote/i.test(location) ? 'Hybrid / Remote' : 'Hybrid')).trim();
+        const summary = String(match.summary || match.ringkasan || match.desc || match.description || `Bergabung bersama PT. Olsera Indonesia Pratama pada peran ${title} untuk memperkuat kolaborasi tim dan mendorong pertumbuhan ekosistem bisnis.`).trim();
+        const resp = toLines(match.responsibilities || match.tanggungJawab || match.jobdesc);
+        const reqs = toLines(match.requirements || match.kualifikasi || match.persyaratan);
+        const origBtn = card.querySelector('button, a');
+        const id = String(match.id || match.jobId || title);
+
+        return { id, title, location, contract, dept, workMode, summary, resp, reqs, origBtn };
+      });
+
+      const savedSet = new Set(JSON.parse(localStorage.getItem('olsera_saved_jobs') || '[]'));
+      const splitWrap = document.createElement('div');
+      splitWrap.className = 'ol-split-wrap';
+      splitWrap.innerHTML = `<div class="ol-split-list"></div><div class="ol-split-preview"></div>`;
+
+      const listEl = splitWrap.querySelector('.ol-split-list');
+      const prevEl = splitWrap.querySelector('.ol-split-preview');
+
+      const pinSvg = `<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>`;
+      const bagSvg = `<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+      const modeSvg = `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`;
+      const saveSvg = `<svg viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>`;
+
+      const renderPreview = (idx) => {
+        const item = itemsData[idx];
+        if (!item) return;
+
+        listEl.querySelectorAll('.ol-split-item').forEach((el, i) => {
+          el.classList.toggle('is-active', i === idx);
+          const badge = el.querySelector('.ol-split-active-pill');
+          if (badge) badge.hidden = i !== idx;
+        });
+
+        const isSaved = savedSet.has(item.id);
+        const respHtml = item.resp.length
+          ? `<h4>Tanggung Jawab Utama</h4><ul>${item.resp.slice(0, 4).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
+          : '';
+        const reqsHtml = item.reqs.length
+          ? `<h4>Persyaratan</h4><ul>${item.reqs.slice(0, 4).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
+          : '';
+
+        prevEl.innerHTML = `
+          <div class="ol-prev-head">
+            <h3 class="ol-prev-title">${esc(item.title)}</h3>
+            <div class="ol-prev-sub">PT. Olsera Indonesia Pratama &middot; ${esc(item.dept)}</div>
+            <div class="ol-prev-pills">
+              <span class="ol-prev-pill">${pinSvg}${esc(item.location)}</span>
+              <span class="ol-prev-pill">${bagSvg}${esc(item.contract)}</span>
+              <span class="ol-prev-pill">${modeSvg}${esc(item.workMode)}</span>
+            </div>
+          </div>
+          <div class="ol-prev-body">
+            <h4>Ringkasan Posisi</h4>
+            <p>${esc(item.summary)}</p>
+            ${respHtml}
+            ${reqsHtml}
+          </div>
+          <div class="ol-prev-actions">
+            <button type="button" class="ol-prev-apply">Lihat posisi &rarr;</button>
+            <button type="button" class="ol-prev-save ${isSaved ? 'is-saved' : ''}">${saveSvg}<span>${isSaved ? 'Tersimpan' : 'Simpan'}</span></button>
+          </div>
+        `;
+
+        prevEl.querySelector('.ol-prev-apply').addEventListener('click', () => {
+          if (item.origBtn) item.origBtn.click();
+        });
+
+        prevEl.querySelector('.ol-prev-save').addEventListener('click', (e) => {
+          const btn = e.currentTarget;
+          if (savedSet.has(item.id)) savedSet.delete(item.id);
+          else savedSet.add(item.id);
+          localStorage.setItem('olsera_saved_jobs', JSON.stringify(Array.from(savedSet)));
+          const nowSaved = savedSet.has(item.id);
+          btn.classList.toggle('is-saved', nowSaved);
+          btn.querySelector('span').textContent = nowSaved ? 'Tersimpan' : 'Simpan';
+        });
+      };
+
+      itemsData.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'ol-split-item' + (idx === 0 ? ' is-active' : '');
+        row.setAttribute('role', 'button');
+        row.setAttribute('tabindex', '0');
+        row.innerHTML = `
+          <div class="ol-split-item-main">
+            <div class="ol-split-item-title">${esc(item.title)}</div>
+            <div class="ol-split-item-meta">${pinSvg}<span>${esc(item.location)}</span><span>&middot;</span>${bagSvg}<span>${esc(item.contract)}</span></div>
+            <span class="ol-split-active-pill" ${idx === 0 ? '' : 'hidden'}>&bull; Aktif</span>
+          </div>
+          <span class="ol-split-arrow">&rsaquo;</span>
+        `;
+        row.addEventListener('click', () => renderPreview(idx));
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); renderPreview(idx); }
+        });
+        listEl.appendChild(row);
+      });
+
+      if (origGrid && origGrid.parentElement) {
+        origGrid.insertAdjacentElement('afterend', splitWrap);
+      } else {
+        root.appendChild(splitWrap);
+      }
+      renderPreview(0);
+    }
 
     function filterJobCards() {
       const q = kwInput.value.trim().toLowerCase();
