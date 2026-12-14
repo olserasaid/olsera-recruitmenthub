@@ -5941,8 +5941,8 @@ async function cpOpen() {
     event.preventDefault();
     if (!cpAllowed() || submit.disabled) return;
     const key = input.value.trim();
-    if (!/^[a-f0-9]{64}$/.test(key)) {
-      status.textContent = 'Enter the 64-character editor access key.';
+    if (!/^[A-Za-z0-9_-]{10}$/.test(key)) {
+      status.textContent = 'Enter the 10-character editor access key.';
       return;
     }
 
