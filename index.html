@@ -3824,10 +3824,11 @@ function applyCareerHeroV2(root, portalData, openJobs) {
     const langWrap = langSelect ? (langSelect.parentElement || langSelect) : null;
     const activeLang = (langSelect && langSelect.value) || 'id';
 
-    const backBtn = Array.from(root.querySelectorAll('button, a')).find(el => {
+    const backBtn = root.querySelector('[data-ol-back="1"]') || Array.from(root.querySelectorAll('button, a')).find(el => {
       if (el.closest('.ol-hero-search') || el.closest('.cb-section')) return false;
-      return /kembali ke halaman sambutan|back to welcome|返回欢迎页|zurück zur startseite|العودة إلى صفحة الترحيب|volver a la página de bienvenida/i.test(el.textContent || '');
+      return /kembali ke halaman sambutan|back to welcome|back to landing|back to home|back to intro|返回欢迎页|zurück zur startseite|العودة إلى صفحة الترحيب|volver a la página de bienvenida/i.test(el.textContent || '');
     });
+    if (backBtn) backBtn.dataset.olBack = '1';
 
     if (langWrap && prevHero && prevHero.contains(langWrap)) root.insertBefore(langWrap, prevHero);
     if (backBtn && prevHero && prevHero.contains(backBtn)) root.insertBefore(backBtn, prevHero);
@@ -4009,13 +4010,24 @@ function applyCareerHeroV2(root, portalData, openJobs) {
     if (savedLoc) locSel.value = savedLoc;
     if (savedType) typeSel.value = savedType;
 
-    const jobButtons = Array.from(root.querySelectorAll('button')).filter(b =>
-      !b.closest('.ol-hero-v2') &&
-      !b.closest('.cb-section') &&
-      /lihat posisi|view position|查看职位|stelle ansehen|عرض الوظيفة|ver puesto/i.test(b.textContent || '')
-    );
-    const jobCards = jobButtons.map(b => b.closest('article, .card, div')).filter(Boolean);
-    const cardsGrid = jobCards[0] ? jobCards[0].parentElement : null;
+    let jobCards = Array.from(root.querySelectorAll('[data-ol-orig-card="1"]'));
+    let jobButtons = [];
+    if (jobCards.length > 0) {
+      jobButtons = jobCards.map(c => c.querySelector('button, a')).filter(Boolean);
+    } else {
+      jobButtons = Array.from(root.querySelectorAll('button')).filter(b =>
+        !b.closest('.ol-hero-v2') &&
+        !b.closest('.cb-section') &&
+        !b.closest('.ol-split-wrap') &&
+        /lihat posisi|view role|view position|view job|view opening|查看职位|stelle ansehen|عرض الوظيفة|ver puesto/i.test(b.textContent || '')
+      );
+      jobCards = jobButtons.map(b => b.closest('article, .card, div')).filter(Boolean);
+      jobCards.forEach(c => { c.dataset.olOrigCard = '1'; });
+    }
+    const cardsGrid = root.querySelector('[data-ol-orig-grid="1"]') || (jobCards[0] ? jobCards[0].parentElement : null);
+    if (cardsGrid && !cardsGrid.classList.contains('ol-hero-v2')) {
+      cardsGrid.dataset.olOrigGrid = '1';
+    }
 
     const countNode = Array.from(root.querySelectorAll('span, div, p')).find(el =>
       !el.closest('.ol-hero-v2') &&
@@ -4031,8 +4043,26 @@ function applyCareerHeroV2(root, portalData, openJobs) {
     const oldSplit = root.querySelector('.ol-split-wrap');
     if (oldSplit) oldSplit.remove();
 
+    const uiTx = activeLang === 'en' ? {
+      active: 'Active',
+      overview: 'Role Overview',
+      resp: 'Key Responsibilities',
+      reqs: 'Requirements',
+      apply: 'View role',
+      save: 'Save',
+      saved: 'Saved'
+    } : {
+      active: 'Aktif',
+      overview: 'Ringkasan Posisi',
+      resp: 'Tanggung Jawab Utama',
+      reqs: 'Persyaratan',
+      apply: 'Lihat posisi',
+      save: 'Simpan',
+      saved: 'Tersimpan'
+    };
+
     if (visibleCards.length > 0) {
-      const origGrid = visibleCards[0].parentElement;
+      const origGrid = cardsGrid || visibleCards[0].parentElement;
       if (origGrid && !origGrid.classList.contains('ol-hero-v2')) {
         origGrid.style.display = 'none';
       }
@@ -4094,10 +4124,10 @@ function applyCareerHeroV2(root, portalData, openJobs) {
 
         const isSaved = savedSet.has(item.id);
         const respHtml = item.resp.length
-          ? `<h4>Tanggung Jawab Utama</h4><ul>${item.resp.slice(0, 4).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
+          ? `<h4>${uiTx.resp}</h4><ul>${item.resp.slice(0, 4).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
           : '';
         const reqsHtml = item.reqs.length
-          ? `<h4>Persyaratan</h4><ul>${item.reqs.slice(0, 4).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
+          ? `<h4>${uiTx.reqs}</h4><ul>${item.reqs.slice(0, 4).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
           : '';
 
         prevEl.innerHTML = `
@@ -4111,14 +4141,14 @@ function applyCareerHeroV2(root, portalData, openJobs) {
             </div>
           </div>
           <div class="ol-prev-body">
-            <h4>Ringkasan Posisi</h4>
+            <h4>${uiTx.overview}</h4>
             <p>${esc(item.summary)}</p>
             ${respHtml}
             ${reqsHtml}
           </div>
           <div class="ol-prev-actions">
-            <button type="button" class="ol-prev-apply">Lihat posisi &rarr;</button>
-            <button type="button" class="ol-prev-save ${isSaved ? 'is-saved' : ''}">${saveSvg}<span>${isSaved ? 'Tersimpan' : 'Simpan'}</span></button>
+            <button type="button" class="ol-prev-apply">${uiTx.apply} &rarr;</button>
+            <button type="button" class="ol-prev-save ${isSaved ? 'is-saved' : ''}">${saveSvg}<span>${isSaved ? uiTx.saved : uiTx.save}</span></button>
           </div>
         `;
 
@@ -4133,7 +4163,7 @@ function applyCareerHeroV2(root, portalData, openJobs) {
           localStorage.setItem('olsera_saved_jobs', JSON.stringify(Array.from(savedSet)));
           const nowSaved = savedSet.has(item.id);
           btn.classList.toggle('is-saved', nowSaved);
-          btn.querySelector('span').textContent = nowSaved ? 'Tersimpan' : 'Simpan';
+          btn.querySelector('span').textContent = nowSaved ? uiTx.saved : uiTx.save;
         });
       };
 
@@ -4146,7 +4176,7 @@ function applyCareerHeroV2(root, portalData, openJobs) {
           <div class="ol-split-item-main">
             <div class="ol-split-item-title">${esc(item.title)}</div>
             <div class="ol-split-item-meta">${pinSvg}<span>${esc(item.location)}</span><span>&middot;</span>${bagSvg}<span>${esc(item.contract)}</span></div>
-            <span class="ol-split-active-pill" ${idx === 0 ? '' : 'hidden'}>&bull; Aktif</span>
+            <span class="ol-split-active-pill" ${idx === 0 ? '' : 'hidden'}>&bull; ${uiTx.active}</span>
           </div>
           <span class="ol-split-arrow">&rsaquo;</span>
         `;
